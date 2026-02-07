@@ -76,7 +76,7 @@ export const Footer = () => {
 
             </div>
 
-            <p className="text-white text-xs opacity-70">Copyright © 2024. All rights reserved by Refur (GreyOctopus Technologies Pvt. Ltd.) </p>
+            <p className="text-white text-xs opacity-70">Copyright © 2026. All rights reserved by Refur (GreyOctopus Technologies Pvt. Ltd.) </p>
 
         </footer>
     )
