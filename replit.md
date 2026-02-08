@@ -68,6 +68,8 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Logout deletes session from DB via DELETE `/api/auth/me`
 
 ## Recent Changes
+- 2026-02-08: Enhanced dashboard with Account Details, stat cards (Referrals Made, Referral Earned, Coins Earned, Coins Redeemed), LeaderBoard, My Referrals list, and Trending Referrals sections
+- 2026-02-08: Created /api/dashboard endpoint with MongoDB aggregation for leaderboard and trending referrals
 - 2026-02-08: Redesigned profile dropdown with editable header (name/email/phone), CV upload, role switch, and edit buttons
 - 2026-02-08: Added /api/auth/profile (PUT) and /api/auth/upload-cv (POST) endpoints
 - 2026-02-08: Added post-login dashboard with sidebar nav (Dashboard, My Referrals, Explore) and profile dropdown with 11 menu items
