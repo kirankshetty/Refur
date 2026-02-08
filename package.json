@@ -18,6 +18,7 @@
     "mongodb": "^7.1.0",
     "next": "^14.1.4",
     "nodemailer": "^8.0.1",
+    "pdf-parse-new": "^2.0.0",
     "react": "^18",
     "react-dom": "^18",
     "react-icons": "^5.0.1",

@@ -339,19 +339,35 @@ function ReferCandidateModal({
     setUploading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/referral/upload/resume", {
+      const uploadForm = new FormData();
+      uploadForm.append("file", file);
+      const uploadRes = await fetch("/api/referral/upload/resume", {
         method: "POST",
-        body: formData,
+        body: uploadForm,
       });
-      const data = await res.json();
-      if (res.ok) {
-        setResumeUrl(data.fileUrl);
+      const uploadData = await uploadRes.json();
+      if (uploadRes.ok) {
+        setResumeUrl(uploadData.fileUrl);
       } else {
-        setError(data.error || "Failed to upload resume");
+        setError(uploadData.error || "Failed to upload resume");
         setResumeFile(null);
+        setUploading(false);
+        return;
       }
+
+      const parseForm = new FormData();
+      parseForm.append("file", file);
+      try {
+        const parseRes = await fetch("/api/referral/parse-cv", {
+          method: "POST",
+          body: parseForm,
+        });
+        const parsed = await parseRes.json();
+        if (parsed.name && !name) setName(parsed.name);
+        if (parsed.mobile && !mobile) setMobile(parsed.mobile);
+        if (parsed.email && !email) setEmail(parsed.email);
+        if (parsed.linkedin && !linkedin) setLinkedin(parsed.linkedin);
+      } catch {}
     } catch {
       setError("Failed to upload resume");
       setResumeFile(null);
