@@ -7,7 +7,7 @@ import { ObjectId } from "mongodb";
 export async function POST(request: NextRequest) {
   try {
     const cookieStore = cookies();
-    const token = cookieStore.get("session_token")?.value;
+    const token = cookieStore.get("session")?.value;
     const sessionUserId = await validateSession(token);
 
     const body = await request.json();

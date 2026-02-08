@@ -6,7 +6,7 @@ import { ObjectId } from "mongodb";
 
 export async function GET() {
   const cookieStore = cookies();
-  const token = cookieStore.get("session_token")?.value;
+  const token = cookieStore.get("session")?.value;
   const userId = await validateSession(token);
 
   if (!userId) {

@@ -9,7 +9,7 @@ export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
   const cookieStore = cookies();
-  const token = cookieStore.get("session_token")?.value;
+  const token = cookieStore.get("session")?.value;
   const userId = await validateSession(token);
 
   if (!userId) {
