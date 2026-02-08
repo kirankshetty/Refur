@@ -56,6 +56,11 @@ export default function SettingsPage() {
   const [clientSecret, setClientSecret] = useState("");
   const [showSecret, setShowSecret] = useState(false);
   const [savingCredentials, setSavingCredentials] = useState(false);
+  const [copiedUri, setCopiedUri] = useState(false);
+
+  const redirectUri = typeof window !== "undefined"
+    ? `${window.location.origin}/api/auth/linkedin/callback`
+    : "";
 
   useEffect(() => {
     fetchLinkedinStatus();
@@ -336,6 +341,30 @@ export default function SettingsPage() {
                   ) : null}
                   {savingCredentials ? "Saving..." : "Save Credentials"}
                 </button>
+              </div>
+
+              <div className="p-4 bg-amber-50 rounded-xl border border-amber-100">
+                <p className="text-sm text-customDarkGray font-medium mb-2">
+                  Required: Add this Redirect URL in your LinkedIn App
+                </p>
+                <p className="text-xs text-customMidGray mb-2">
+                  Go to your LinkedIn Developer App &rarr; Auth tab &rarr; Authorized redirect URLs, and add:
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 text-xs bg-white border border-amber-200 rounded-lg px-3 py-2 text-customDarkGray break-all select-all">
+                    {redirectUri}
+                  </code>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(redirectUri);
+                      setCopiedUri(true);
+                      setTimeout(() => setCopiedUri(false), 2000);
+                    }}
+                    className="flex-shrink-0 text-xs bg-white border border-amber-200 hover:bg-amber-100 text-amber-700 px-3 py-2 rounded-lg transition"
+                  >
+                    {copiedUri ? "Copied!" : "Copy"}
+                  </button>
+                </div>
               </div>
 
               <div className="border-t border-gray-100 pt-5">
