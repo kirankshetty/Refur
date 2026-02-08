@@ -1,31 +1,543 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState, useCallback } from "react";
+import { useAuth } from "../../context/AuthContext";
+import {
+  FiSearch,
+  FiUserPlus,
+  FiHeart,
+  FiX,
+  FiUpload,
+  FiCheck,
+  FiChevronDown,
+  FiChevronUp,
+  FiCompass,
+  FiFileText,
+} from "react-icons/fi";
 import Link from "next/link";
-import { FiCompass } from "react-icons/fi";
+
+type Referral = {
+  _id: string;
+  referredTo: string;
+  status: string;
+  claimStatus: string;
+  createdAt: string;
+};
+
+type Product = {
+  _id: string;
+  title: string;
+  description: string;
+  referralAmount: number;
+  bonusAmount: number;
+  tags: string[];
+  orgName: string;
+  orgLogo: string;
+};
+
+type JobGroup = {
+  product: Product;
+  referrals: Referral[];
+  totalReferrals: number;
+};
+
+const statusConfig: Record<string, { label: string; bg: string; text: string }> = {
+  active: { label: "Active", bg: "bg-blue-100", text: "text-customBlue" },
+  verified: { label: "Verified", bg: "bg-emerald-100", text: "text-emerald-700" },
+  rejected: { label: "Rejected", bg: "bg-red-100", text: "text-red-600" },
+  pending: { label: "Pending", bg: "bg-yellow-100", text: "text-yellow-700" },
+  expired: { label: "Expired", bg: "bg-gray-100", text: "text-gray-500" },
+};
+
+function getStatusStyle(status: string) {
+  const s = status?.toLowerCase() || "";
+  return statusConfig[s] || { label: status || "Unknown", bg: "bg-gray-100", text: "text-customMidGray" };
+}
 
 export default function ReferralsPage() {
+  const { user } = useAuth();
+  const [jobs, setJobs] = useState<JobGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedJob, setExpandedJob] = useState<string | null>(null);
+  const [referModal, setReferModal] = useState<Product | null>(null);
+  const [successMsg, setSuccessMsg] = useState("");
+  const [interestLoading, setInterestLoading] = useState<string | null>(null);
+
+  const fetchReferrals = useCallback(async (q = "") => {
+    try {
+      const url = q.length >= 3 ? `/api/dashboard/referrals?q=${encodeURIComponent(q)}` : "/api/dashboard/referrals";
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        setJobs(data.jobs || []);
+      }
+    } catch {
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) fetchReferrals();
+  }, [user, fetchReferrals]);
+
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    if (value.length >= 3 || value.length === 0) {
+      setLoading(true);
+      fetchReferrals(value);
+    }
+  };
+
+  const handleInterested = async (productId: string) => {
+    setInterestLoading(productId);
+    try {
+      const res = await fetch("/api/dashboard/referrals/interested", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSuccessMsg(data.message || "Your interest has been recorded!");
+        fetchReferrals(searchQuery);
+        setTimeout(() => setSuccessMsg(""), 4000);
+      } else {
+        setSuccessMsg(data.error || "Something went wrong");
+        setTimeout(() => setSuccessMsg(""), 4000);
+      }
+    } catch {
+      setSuccessMsg("Something went wrong");
+      setTimeout(() => setSuccessMsg(""), 4000);
+    }
+    setInterestLoading(null);
+  };
+
+  const handleReferralCreated = () => {
+    setReferModal(null);
+    setSuccessMsg("Referral submitted successfully!");
+    fetchReferrals(searchQuery);
+    setTimeout(() => setSuccessMsg(""), 4000);
+  };
+
+  if (!user) return null;
+
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl sm:text-3xl font-semibold text-customDarkGray mb-8">
-        My Referrals
-      </h1>
-
-      <div className="bg-white rounded-2xl p-8 sm:p-12 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
-        <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
-          <FiCompass className="w-8 h-8 text-customBlue" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-customDarkGray">
+          My Referrals
+        </h1>
+        <div className="relative w-full sm:w-80">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-customMidGray" />
+          <input
+            type="text"
+            placeholder="Search jobs, companies, candidates... (min 3 chars)"
+            value={searchQuery}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue"
+          />
         </div>
-        <p className="text-lg font-medium text-customDarkGray mb-2">
-          No referrals yet
-        </p>
-        <p className="text-customMidGray mb-6">
-          You haven't made any referrals yet. Start exploring opportunities!
-        </p>
-        <Link
-          href="/dashboard/explore"
-          className="px-6 py-3 bg-customBlue text-white rounded-xl font-medium hover:bg-blue-600 transition"
-        >
-          Explore Opportunities
-        </Link>
+      </div>
+
+      {successMsg && (
+        <div className="mb-4 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-emerald-700 text-sm font-medium animate-fadeIn">
+          <FiCheck className="w-4 h-4 flex-shrink-0" />
+          {successMsg}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center min-h-[40vh]">
+          <div className="simple-spinner"><span></span></div>
+        </div>
+      ) : jobs.length === 0 ? (
+        <div className="bg-white rounded-2xl p-8 sm:p-12 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+            <FiCompass className="w-8 h-8 text-customBlue" />
+          </div>
+          <p className="text-lg font-medium text-customDarkGray mb-2">
+            {searchQuery.length >= 3 ? "No matching referrals found" : "No referrals yet"}
+          </p>
+          <p className="text-customMidGray mb-6">
+            {searchQuery.length >= 3
+              ? "Try a different search term."
+              : "You haven't made any referrals yet. Start exploring opportunities!"}
+          </p>
+          {searchQuery.length < 3 && (
+            <Link
+              href="/dashboard/explore"
+              className="px-6 py-3 bg-customBlue text-white rounded-xl font-medium hover:bg-blue-600 transition"
+            >
+              Explore Opportunities
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {jobs.map((job) => {
+            const isExpanded = expandedJob === job.product._id;
+            return (
+              <div
+                key={job.product._id}
+                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+              >
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-start gap-3 sm:gap-4">
+                    {job.product.orgLogo ? (
+                      <img
+                        src={job.product.orgLogo}
+                        alt={job.product.orgName}
+                        className="w-12 h-12 rounded-xl object-contain border border-gray-100 flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-customBlue bg-opacity-10 flex items-center justify-center text-customBlue font-bold text-lg flex-shrink-0">
+                        {job.product.orgName?.charAt(0) || "?"}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-base sm:text-lg font-semibold text-customDarkGray">
+                        {job.product.title}
+                      </h3>
+                      <p className="text-sm text-customMidGray mt-0.5">
+                        {job.product.orgName}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        {job.product.referralAmount > 0 && (
+                          <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                            ₹{job.product.referralAmount} per referral
+                          </span>
+                        )}
+                        <span className="text-xs text-customMidGray bg-gray-100 px-2.5 py-1 rounded-full">
+                          {job.totalReferrals} referral{job.totalReferrals !== 1 ? "s" : ""} made
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 flex-shrink-0">
+                      <button
+                        onClick={() => setReferModal(job.product)}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-customBlue text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition"
+                      >
+                        <FiUserPlus className="w-4 h-4" />
+                        <span className="hidden sm:inline">Refer Candidate</span>
+                        <span className="sm:hidden">Refer</span>
+                      </button>
+                      <button
+                        onClick={() => handleInterested(job.product._id)}
+                        disabled={interestLoading === job.product._id}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-purple-50 text-purple-600 text-sm font-medium rounded-lg hover:bg-purple-100 transition disabled:opacity-50"
+                      >
+                        <FiHeart className="w-4 h-4" />
+                        <span className="hidden sm:inline">I'm Interested</span>
+                        <span className="sm:hidden">Interested</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setExpandedJob(isExpanded ? null : job.product._id)}
+                    className="mt-3 flex items-center gap-1 text-sm text-customBlue hover:underline"
+                  >
+                    {isExpanded ? "Hide" : "View"} referrals ({job.totalReferrals})
+                    {isExpanded ? <FiChevronUp className="w-4 h-4" /> : <FiChevronDown className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {isExpanded && (
+                  <div className="border-t border-gray-100">
+                    <div className="px-4 sm:px-5 py-2 bg-gray-50 grid grid-cols-3 text-xs font-semibold text-customMidGray uppercase tracking-wide">
+                      <span>Candidate</span>
+                      <span className="text-center">Status</span>
+                      <span className="text-right">Date</span>
+                    </div>
+                    <div className="divide-y divide-gray-50">
+                      {job.referrals.map((ref) => {
+                        const st = getStatusStyle(ref.status);
+                        return (
+                          <div
+                            key={ref._id}
+                            className="px-4 sm:px-5 py-3 grid grid-cols-3 items-center hover:bg-gray-50 transition"
+                          >
+                            <span className="text-sm font-medium text-customDarkGray truncate">
+                              {ref.referredTo}
+                            </span>
+                            <div className="flex justify-center">
+                              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${st.bg} ${st.text}`}>
+                                {st.label}
+                              </span>
+                            </div>
+                            <span className="text-xs text-customMidGray text-right">
+                              {new Date(ref.createdAt).toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {referModal && (
+        <ReferCandidateModal
+          product={referModal}
+          user={user}
+          onClose={() => setReferModal(null)}
+          onSuccess={handleReferralCreated}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReferCandidateModal({
+  product,
+  user,
+  onClose,
+  onSuccess,
+}: {
+  product: Product;
+  user: any;
+  onClose: () => void;
+  onSuccess: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [about, setAbout] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [resumeUrl, setResumeUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validExts = [".pdf", ".doc", ".docx"];
+    const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+    if (!validExts.includes(ext)) {
+      setError("Only PDF, DOC, DOCX files are allowed");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("File size must be under 10MB");
+      return;
+    }
+
+    setResumeFile(file);
+    setError("");
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/referral/upload/resume", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setResumeUrl(data.fileUrl);
+      } else {
+        setError(data.error || "Failed to upload resume");
+        setResumeFile(null);
+      }
+    } catch {
+      setError("Failed to upload resume");
+      setResumeFile(null);
+    }
+    setUploading(false);
+  };
+
+  const handleSubmit = async () => {
+    setError("");
+    if (!name.trim()) { setError("Full Name is required"); return; }
+    if (!mobile.trim() || mobile.trim().length < 10) { setError("Valid Mobile Number is required"); return; }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/referral/link/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product: product._id,
+          referredBy: user._id,
+          referredTo: {
+            name: name.trim(),
+            mobile: mobile.trim(),
+            email: email.trim(),
+            linkedin: linkedin.trim(),
+            about: about.trim(),
+            resume: resumeUrl,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        onSuccess();
+      } else {
+        setError(data.error || "Failed to create referral");
+      }
+    } catch {
+      setError("Something went wrong");
+    }
+    setSubmitting(false);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between rounded-t-2xl z-10">
+          <div>
+            <h2 className="text-lg font-semibold text-customDarkGray">
+              Refer a Candidate
+            </h2>
+            <p className="text-sm text-customMidGray mt-0.5">
+              {product.title} {product.orgName ? `at ${product.orgName}` : ""}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1.5 hover:bg-gray-100 rounded-lg transition"
+          >
+            <FiX className="w-5 h-5 text-customMidGray" />
+          </button>
+        </div>
+
+        <div className="px-5 py-4 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              Upload CV / Resume
+            </label>
+            <div className="relative">
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                className="hidden"
+                id="refer-cv-upload"
+              />
+              <label
+                htmlFor="refer-cv-upload"
+                className={`flex items-center gap-3 px-4 py-3 border-2 border-dashed rounded-xl cursor-pointer transition ${
+                  resumeFile
+                    ? "border-emerald-300 bg-emerald-50"
+                    : "border-gray-200 hover:border-customBlue hover:bg-blue-50"
+                }`}
+              >
+                {uploading ? (
+                  <div className="simple-spinner" style={{ width: 20, height: 20 }}><span></span></div>
+                ) : resumeFile ? (
+                  <FiFileText className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                ) : (
+                  <FiUpload className="w-5 h-5 text-customMidGray flex-shrink-0" />
+                )}
+                <span className={`text-sm truncate ${resumeFile ? "text-emerald-700 font-medium" : "text-customMidGray"}`}>
+                  {uploading ? "Uploading..." : resumeFile ? resumeFile.name : "Click to upload (PDF, DOC, DOCX - Max 10MB)"}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              Full Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter candidate's full name"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              Mobile Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              placeholder="Enter candidate's mobile number"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              Email ID
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter candidate's email"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              LinkedIn Profile
+            </label>
+            <input
+              type="url"
+              value={linkedin}
+              onChange={(e) => setLinkedin(e.target.value)}
+              placeholder="https://linkedin.com/in/..."
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-customDarkGray mb-1.5">
+              Tell more about him/her
+            </label>
+            <textarea
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              placeholder="Share details about the candidate's experience, skills, why they're a good fit..."
+              rows={3}
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-customDarkGray placeholder:text-customMidGray focus:outline-none focus:border-customBlue focus:ring-1 focus:ring-customBlue resize-none"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-red-500 font-medium">{error}</p>
+          )}
+        </div>
+
+        <div className="sticky bottom-0 bg-white px-5 py-4 border-t border-gray-100 rounded-b-2xl">
+          <button
+            onClick={handleSubmit}
+            disabled={submitting || uploading}
+            className="w-full py-3 bg-customBlue text-white font-semibold rounded-xl hover:bg-blue-600 transition disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {submitting ? (
+              <>
+                <div className="simple-spinner" style={{ width: 18, height: 18 }}><span></span></div>
+                Submitting...
+              </>
+            ) : (
+              <>
+                <FiUserPlus className="w-5 h-5" />
+                Refer Now
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
