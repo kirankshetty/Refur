@@ -8,6 +8,8 @@ type User = {
   phone: string;
   role: string;
   applicableRoles: string[];
+  resumeUrl?: string;
+  resumeName?: string;
 };
 
 type AuthContextType = {

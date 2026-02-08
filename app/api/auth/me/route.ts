@@ -23,6 +23,8 @@ export async function GET(request: NextRequest) {
           phone: 1,
           role: 1,
           applicableRoles: 1,
+          resumeUrl: 1,
+          resumeName: 1,
         },
       }
     );
