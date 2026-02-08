@@ -65,10 +65,10 @@ export default function ReferralsPage() {
 
   const fetchReferrals = useCallback(async (q = "") => {
     try {
-      const url = q.length >= 3 ? `/api/dashboard/referrals?q=${encodeURIComponent(q)}` : "/api/dashboard/referrals";
-      const res = await fetch(url);
+      const base = q.length >= 3 ? `/api/dashboard/referrals?q=${encodeURIComponent(q)}` : "/api/dashboard/referrals";
+      const res = await fetch(base, { cache: "no-store" });
+      const data = await res.json();
       if (res.ok) {
-        const data = await res.json();
         setJobs(data.jobs || []);
       }
     } catch {

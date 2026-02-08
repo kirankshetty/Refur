@@ -4,6 +4,9 @@ import { validateSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function GET(request: NextRequest) {
   const cookieStore = cookies();
   const token = cookieStore.get("session_token")?.value;
