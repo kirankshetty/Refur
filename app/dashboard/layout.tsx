@@ -10,13 +10,7 @@ import {
   FiUser,
   FiMail,
   FiPhone,
-  FiGrid,
-  FiSliders,
-  FiCreditCard,
-  FiBookmark,
-  FiStar,
-  FiGlobe,
-  FiBell,
+  FiSettings,
   FiLogOut,
   FiMenu,
   FiX,
@@ -29,6 +23,7 @@ const sidebarItems = [
   { label: "My Profile", href: "/dashboard/profile", icon: FiUser },
   { label: "My Referrals", href: "/dashboard/referrals", icon: FiUsers },
   { label: "Explore", href: "/dashboard/explore", icon: FiCompass },
+  { label: "Settings", href: "/dashboard/settings", icon: FiSettings },
 ];
 
 export default function DashboardLayout({
@@ -146,16 +141,6 @@ export default function DashboardLayout({
   if (!user) {
     return null;
   }
-
-  const profileMenuItems = [
-    { label: "Referral Categories", icon: FiGrid, editable: true },
-    { label: "Preferences", icon: FiSliders, editable: true },
-    { label: "Bank Account", icon: FiCreditCard, editable: true },
-    { label: "Bookmarks", icon: FiBookmark, editable: true },
-    { label: "Ratings and Review", icon: FiStar, editable: false },
-    { label: "Language Preference", icon: FiGlobe, editable: true },
-    { label: "Notification Settings", icon: FiBell, editable: false },
-  ];
 
   const userInitial = user.name.charAt(0).toUpperCase();
   const switchToLabel = user.role === "referrer" ? "Sponsor" : "Referrer";
@@ -277,24 +262,15 @@ export default function DashboardLayout({
                   </div>
                 )}
 
-                <div className="py-1 max-h-[300px] overflow-y-auto">
-                  {profileMenuItems.map((item) => (
-                    <button
-                      key={item.label}
-                      onClick={() => setShowDropdown(false)}
-                      className="w-full px-4 py-2.5 text-left hover:bg-customWhite flex items-center justify-between transition"
-                    >
-                      <div className="flex items-center gap-3">
-                        <item.icon className="w-4 h-4 text-customMidGray flex-shrink-0" />
-                        <p className="text-sm font-medium text-customDarkGray">
-                          {item.label}
-                        </p>
-                      </div>
-                      {item.editable && (
-                        <FiEdit2 className="w-3.5 h-3.5 text-customBlue flex-shrink-0" />
-                      )}
-                    </button>
-                  ))}
+                <div className="border-t border-gray-100">
+                  <Link
+                    href="/dashboard/settings"
+                    onClick={() => setShowDropdown(false)}
+                    className="w-full px-4 py-2.5 text-left hover:bg-customWhite flex items-center gap-3 transition"
+                  >
+                    <FiSettings className="w-4 h-4 text-customMidGray flex-shrink-0" />
+                    <p className="text-sm font-medium text-customDarkGray">Settings</p>
+                  </Link>
                 </div>
 
                 <div className="border-t border-gray-100">
