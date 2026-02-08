@@ -26,12 +26,14 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
   - `privacy-policy/` - Privacy policy page
 - `lib/` - Shared utilities
   - `mongodb.ts` - MongoDB connection singleton
+  - `session.ts` - Session creation/validation/deletion with SHA-256 hashed tokens
 - `public/` - Static assets (images, data JSON files, uploaded resumes)
 - `next.config.js` - Next.js configuration
 - `tailwind.config.ts` - Tailwind CSS configuration
 
 ## MongoDB Collections
-- `users` - User accounts with roles (referrer, sponsor, admin)
+- `users` - User accounts with roles (referrer, sponsor, admin), OTP fields
+- `sessions` - Hashed session tokens with expiry (7-day TTL)
 - `products` - Job/referral listings
 - `organizations` - Companies/organizations
 - `referrals` - Referral applications
@@ -52,7 +54,16 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Remote image patterns configured for AWS S3 bucket (refur-app.s3.ap-south-1.amazonaws.com)
 - API calls use local `/api` routes instead of external `api.refur.app`
 
+## Auth Architecture
+- Session tokens are SHA-256 hashed before storage in MongoDB `sessions` collection
+- `/api/auth/me` validates session token against DB (not just cookie existence)
+- `/api/auth/update-roles` requires valid session matching the userId
+- OTP verified with null checks on `otpSentAt` field
+- Logout deletes session from DB via DELETE `/api/auth/me`
+
 ## Recent Changes
+- 2026-02-08: Secured session management with DB-validated hashed tokens
+- 2026-02-08: Added session validation to /me and /update-roles endpoints
 - 2026-02-08: Integrated MongoDB dev database with Next.js API routes
 - 2026-02-08: Updated company name to GreyOctopusLabs LLP
 - 2026-02-08: Updated copyright year to 2026

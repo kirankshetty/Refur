@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {DM_Sans} from "next/font/google";
+import { AuthProvider } from "./context/AuthContext";
 
 import "./globals.css";
 
@@ -23,7 +24,11 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/assets/images/favicon.ico"></link>
       </head>
-      <body className={DM_SANS.className}>{children}</body>
+      <body className={DM_SANS.className}>
+        <AuthProvider>
+          {children}
+        </AuthProvider>
+      </body>
     </html>
   );
 }
