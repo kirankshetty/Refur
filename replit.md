@@ -71,6 +71,8 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Logout deletes session from DB via DELETE `/api/auth/me`
 
 ## Recent Changes
+- 2026-02-08: Added CV parsing on upload (pdf-parse-new) to auto-populate candidate name, mobile, email, LinkedIn in Refer Candidate modal
+- 2026-02-08: Created /api/referral/parse-cv endpoint for PDF text extraction and contact info parsing
 - 2026-02-08: Built Explore page with job cards grid, prominent referral fees, DB-level search ($regex), job detail view, Refer Candidate modal, I'm Interested button
 - 2026-02-08: Created /api/explore endpoint with MongoDB regex search, organization joins, individual job detail retrieval
 - 2026-02-08: Built My Referrals page with job cards, search (min 3 chars), Refer Candidate modal (CV upload, candidate details), I'm Interested self-referral, status badges
