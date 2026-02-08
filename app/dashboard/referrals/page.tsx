@@ -15,6 +15,9 @@ import {
   FiZap,
   FiExternalLink,
   FiUser,
+  FiStar,
+  FiLoader,
+  FiGlobe,
 } from "react-icons/fi";
 import { FaLinkedin } from "react-icons/fa";
 import Link from "next/link";
@@ -311,6 +314,31 @@ type Recommendation = {
   reason: string;
 };
 
+type LinkedInCandidate = {
+  name: string;
+  headline: string;
+  profileUrl: string;
+  matchScore: number;
+  reason: string;
+};
+
+type LinkedInStrategy = {
+  label: string;
+  keywords: string;
+  description: string;
+  url: string;
+};
+
+type LinkedInNetworkResult = {
+  source: "connections" | "search_strategies";
+  candidates: LinkedInCandidate[];
+  totalConnections: number;
+  summary: string;
+  idealProfile?: string;
+  strategies?: LinkedInStrategy[];
+  networkSearchUrls: { label: string; url: string }[];
+};
+
 function ReferCandidateModal({
   product,
   user,
@@ -338,6 +366,33 @@ function ReferCandidateModal({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiLoaded, setAiLoaded] = useState(false);
   const [aiError, setAiError] = useState("");
+
+  const [liNetworkResult, setLiNetworkResult] = useState<LinkedInNetworkResult | null>(null);
+  const [liNetworkLoading, setLiNetworkLoading] = useState(false);
+  const [liNetworkError, setLiNetworkError] = useState("");
+  const [liNetworkLoaded, setLiNetworkLoaded] = useState(false);
+
+  const fetchLinkedinNetwork = async () => {
+    setLiNetworkLoading(true);
+    setLiNetworkError("");
+    try {
+      const res = await fetch("/api/linkedin/network-candidates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product._id }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setLiNetworkResult(data);
+        setLiNetworkLoaded(true);
+      } else {
+        setLiNetworkError(data.error || "Could not search LinkedIn network.");
+      }
+    } catch {
+      setLiNetworkError("Failed to search LinkedIn network. Please try again.");
+    }
+    setLiNetworkLoading(false);
+  };
 
   const fetchAiRecommendations = async () => {
     setAiLoading(true);
@@ -559,6 +614,139 @@ function ReferCandidateModal({
                     </div>
                     <FiExternalLink className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                   </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <FaLinkedin className="w-4 h-4 text-[#0A66C2]" />
+                <span className="text-sm font-semibold text-blue-700">LinkedIn Network</span>
+              </div>
+              {!liNetworkLoaded && (
+                <button
+                  onClick={fetchLinkedinNetwork}
+                  disabled={liNetworkLoading}
+                  className="text-xs px-3 py-1.5 bg-[#0A66C2] text-white rounded-lg hover:bg-[#004182] transition disabled:opacity-50 flex items-center gap-1"
+                >
+                  {liNetworkLoading ? (
+                    <>
+                      <FiLoader className="w-3 h-3 animate-spin" />
+                      Searching...
+                    </>
+                  ) : (
+                    <>
+                      <FiGlobe className="w-3 h-3" />
+                      Search My Network
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-blue-600 mb-3">
+              {liNetworkLoaded
+                ? liNetworkResult?.summary || "Results from your LinkedIn network."
+                : "Find matching candidates from your LinkedIn connections using AI."}
+            </p>
+
+            {liNetworkError && (
+              <p className="text-xs text-red-500 mb-2">{liNetworkError}</p>
+            )}
+
+            {liNetworkLoaded && liNetworkResult && (
+              <div className="space-y-2">
+                {liNetworkResult.source === "connections" && liNetworkResult.candidates.length > 0 && (
+                  <div className="space-y-2 mb-3">
+                    <p className="text-xs font-medium text-blue-700">
+                      Top matches from {liNetworkResult.totalConnections} connections:
+                    </p>
+                    {liNetworkResult.candidates.map((c, idx) => (
+                      <a
+                        key={idx}
+                        href={c.profileUrl || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full text-left bg-white border border-blue-100 rounded-lg p-3 hover:border-blue-300 hover:shadow-sm transition"
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center gap-2">
+                            <FiUser className="w-3.5 h-3.5 text-blue-500" />
+                            <span className="text-sm font-medium text-customDarkGray">{c.name}</span>
+                          </div>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: c.matchScore }).map((_, i) => (
+                              <FiStar key={i} className="w-3 h-3 text-yellow-500 fill-yellow-400" />
+                            ))}
+                          </div>
+                        </div>
+                        {c.headline && (
+                          <p className="text-xs text-customMidGray mb-1">{c.headline}</p>
+                        )}
+                        <p className="text-xs text-blue-600">{c.reason}</p>
+                        {c.profileUrl && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <FaLinkedin className="w-3 h-3 text-[#0A66C2]" />
+                            <span className="text-xs text-blue-500">View Profile</span>
+                          </div>
+                        )}
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                {liNetworkResult.source === "connections" && liNetworkResult.candidates.length === 0 && (
+                  <p className="text-xs text-blue-500 italic mb-2">No strong matches found in your connections for this role.</p>
+                )}
+
+                {liNetworkResult.idealProfile && (
+                  <div className="bg-white border border-blue-100 rounded-lg p-3 mb-2">
+                    <p className="text-xs font-medium text-customDarkGray mb-1">Ideal candidate profile:</p>
+                    <p className="text-xs text-customMidGray">{liNetworkResult.idealProfile}</p>
+                  </div>
+                )}
+
+                {liNetworkResult.strategies && liNetworkResult.strategies.length > 0 && (
+                  <div className="space-y-2 mb-2">
+                    <p className="text-xs font-medium text-blue-700">AI-powered search strategies for your network:</p>
+                    {liNetworkResult.strategies.map((s, idx) => (
+                      <a
+                        key={idx}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-start gap-2 bg-white border border-blue-100 rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:border-blue-300 transition"
+                      >
+                        <FaLinkedin className="w-4 h-4 text-[#0A66C2] flex-shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-sm font-medium text-blue-700">{s.label}</span>
+                          <p className="text-xs text-customMidGray mt-0.5">{s.description}</p>
+                        </div>
+                        <FiExternalLink className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-1" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                {(liNetworkResult.networkSearchUrls || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium text-blue-700">Quick searches in your network:</p>
+                    {(liNetworkResult.networkSearchUrls || []).map((u, idx) => (
+                      <a
+                        key={idx}
+                        href={u.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-white border border-blue-100 rounded-lg px-3 py-2 hover:bg-blue-50 transition text-xs"
+                      >
+                        <FiSearch className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                        <span className="text-blue-700 flex-1">{u.label}</span>
+                        <FiExternalLink className="w-3 h-3 text-blue-400 flex-shrink-0" />
+                      </a>
+                    ))}
+                    <p className="text-[10px] text-blue-400 mt-1">These links search only your 1st-degree LinkedIn connections</p>
+                  </div>
                 )}
               </div>
             )}

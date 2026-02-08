@@ -83,6 +83,9 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Falls back to server-level LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET env vars if no per-user credentials
 
 ## Recent Changes
+- 2026-02-08: Added LinkedIn Network Candidate Search: uses LinkedIn Connections API (if partner access) or AI-generated 1st-degree network search strategies
+- 2026-02-08: Created /api/linkedin/network-candidates endpoint with LinkedIn API integration and OpenAI fallback search strategies
+- 2026-02-08: Added LinkedIn Network section to Refer Candidate modals on both Explore and My Referrals pages
 - 2026-02-08: Added per-user LinkedIn Client ID and Client Secret input fields in Settings, stored encrypted in MongoDB
 - 2026-02-08: Added LinkedIn OAuth 2.0 integration with CSRF-protected state, encrypted token storage, connect/disconnect UI in Settings
 - 2026-02-08: Added AI Candidate Finder using OpenAI (gpt-4o-mini via Replit AI Integrations) to recommend matching users from platform + generate LinkedIn search URLs
