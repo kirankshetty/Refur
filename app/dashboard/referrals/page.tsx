@@ -371,7 +371,6 @@ function ReferCandidateModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           product: product._id,
-          referredBy: user._id,
           referredTo: {
             name: name.trim(),
             mobile: mobile.trim(),

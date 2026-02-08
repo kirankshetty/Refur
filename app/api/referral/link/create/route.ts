@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { validateSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
 export async function POST(request: NextRequest) {
   try {
+    const cookieStore = cookies();
+    const token = cookieStore.get("session_token")?.value;
+    const sessionUserId = await validateSession(token);
+
     const body = await request.json();
     const { product, brief, referredTo, referredBy } = body;
 
@@ -14,17 +20,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const userId = sessionUserId || (referredBy ? referredBy : null);
+
     const { db } = await connectToDatabase();
 
     const otp = Math.floor(1000 + Math.random() * 9000).toString();
 
     const referral = {
-      referredBy: referredBy ? new ObjectId(referredBy) : null,
+      referredBy: userId ? new ObjectId(userId) : null,
       referredTo: {
         name: referredTo.name,
         mobile: referredTo.mobile,
-        linkedin: referredTo.linkedin,
-        about: referredTo.about || brief,
+        email: referredTo.email || "",
+        linkedin: referredTo.linkedin || "",
+        about: referredTo.about || brief || "",
         resume: referredTo.resume || "",
       },
       product: new ObjectId(product),

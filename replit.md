@@ -15,9 +15,12 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - `app/` - Next.js App Router pages and components
   - `api/` - Next.js API routes (connected to MongoDB)
     - `product/link/` - GET product and user data by encoded link
-    - `referral/link/create/` - POST create new referral
+    - `referral/link/create/` - POST create new referral (session-validated, derives userId from session)
     - `referral/link/verify/[id]/` - POST verify referral OTP
     - `referral/upload/resume/` - POST upload resume file
+    - `dashboard/` - GET dashboard stats, leaderboard, trending referrals
+    - `dashboard/referrals/` - GET user's referrals grouped by job with search
+    - `dashboard/referrals/interested/` - POST self-referral (I'm Interested)
   - `components/` - Reusable UI components (Navbar, Button, Input, Product)
   - `sections/` - Page sections (Hero, FAQ, Footer, HowItWorks, etc.)
   - `hooks/` - Custom hooks (API requests, outside click)
@@ -28,7 +31,7 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
     - `layout.tsx` - Dashboard layout with sidebar nav, top navbar, profile dropdown
     - `page.tsx` - Dashboard home (welcome, stats)
     - `profile/page.tsx` - My Profile (name, LinkedIn, CV upload)
-    - `referrals/page.tsx` - My Referrals page
+    - `referrals/page.tsx` - My Referrals (job cards, search, refer candidate modal, I'm Interested)
     - `explore/page.tsx` - Explore opportunities page
 - `lib/` - Shared utilities
   - `mongodb.ts` - MongoDB connection singleton
@@ -68,6 +71,9 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Logout deletes session from DB via DELETE `/api/auth/me`
 
 ## Recent Changes
+- 2026-02-08: Built My Referrals page with job cards, search (min 3 chars), Refer Candidate modal (CV upload, candidate details), I'm Interested self-referral, status badges
+- 2026-02-08: Added session validation to /api/referral/link/create (derives userId from session, persists email)
+- 2026-02-08: Created /api/dashboard/referrals (grouped by job), /api/dashboard/referrals/interested (self-referral with duplicate check)
 - 2026-02-08: Enhanced dashboard with Account Details, stat cards (Referrals Made, Referral Earned, Coins Earned, Coins Redeemed), LeaderBoard, My Referrals list, and Trending Referrals sections
 - 2026-02-08: Created /api/dashboard endpoint with MongoDB aggregation for leaderboard and trending referrals
 - 2026-02-08: Redesigned profile dropdown with editable header (name/email/phone), CV upload, role switch, and edit buttons
