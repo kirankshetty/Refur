@@ -10,6 +10,7 @@ type User = {
   applicableRoles: string[];
   resumeUrl?: string;
   resumeName?: string;
+  linkedinProfile?: string;
 };
 
 type AuthContextType = {

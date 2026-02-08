@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
           applicableRoles: 1,
           resumeUrl: 1,
           resumeName: 1,
+          linkedinProfile: 1,
         },
       }
     );

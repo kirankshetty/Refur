@@ -27,6 +27,7 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
   - `dashboard/` - Authenticated user dashboard
     - `layout.tsx` - Dashboard layout with sidebar nav, top navbar, profile dropdown
     - `page.tsx` - Dashboard home (welcome, stats)
+    - `profile/page.tsx` - My Profile (name, LinkedIn, CV upload)
     - `referrals/page.tsx` - My Referrals page
     - `explore/page.tsx` - Explore opportunities page
 - `lib/` - Shared utilities

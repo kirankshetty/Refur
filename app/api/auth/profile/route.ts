@@ -15,6 +15,7 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { name, email, phone } = body;
 
+    const { linkedinProfile } = body;
     const updateFields: Record<string, any> = { updatedAt: new Date() };
 
     if (name && typeof name === "string" && name.trim().length > 0) {
@@ -25,6 +26,9 @@ export async function PUT(request: NextRequest) {
     }
     if (phone && typeof phone === "string" && phone.trim().length >= 10) {
       updateFields.phone = phone.trim();
+    }
+    if (typeof linkedinProfile === "string") {
+      updateFields.linkedinProfile = linkedinProfile.trim();
     }
 
     const { db } = await connectToDatabase();
@@ -70,6 +74,7 @@ export async function PUT(request: NextRequest) {
           role: 1,
           applicableRoles: 1,
           resumeUrl: 1,
+          linkedinProfile: 1,
         },
       }
     );

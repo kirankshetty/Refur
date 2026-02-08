@@ -21,13 +21,12 @@ import {
   FiMenu,
   FiX,
   FiEdit2,
-  FiUpload,
-  FiFileText,
   FiRefreshCw,
 } from "react-icons/fi";
 
 const sidebarItems = [
   { label: "Dashboard", href: "/dashboard", icon: FiHome },
+  { label: "My Profile", href: "/dashboard/profile", icon: FiUser },
   { label: "My Referrals", href: "/dashboard/referrals", icon: FiUsers },
   { label: "Explore", href: "/dashboard/explore", icon: FiCompass },
 ];
@@ -48,10 +47,7 @@ export default function DashboardLayout({
   const [editPhone, setEditPhone] = useState("");
   const [headerSaving, setHeaderSaving] = useState(false);
   const [headerError, setHeaderError] = useState("");
-  const [uploadingCv, setUploadingCv] = useState(false);
-  const [cvError, setCvError] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const cvInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -119,32 +115,6 @@ export default function DashboardLayout({
       setHeaderError("Something went wrong");
     }
     setHeaderSaving(false);
-  };
-
-  const handleCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCvError("");
-    setUploadingCv(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/auth/upload-cv", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setCvError(data.error || "Failed to upload");
-        setUploadingCv(false);
-        return;
-      }
-      await refreshUser();
-    } catch {
-      setCvError("Something went wrong");
-    }
-    setUploadingCv(false);
-    if (cvInputRef.current) cvInputRef.current.value = "";
   };
 
   const handleSwitchRole = async () => {
@@ -306,44 +276,6 @@ export default function DashboardLayout({
                     </div>
                   </div>
                 )}
-
-                <div className="px-4 py-2.5 border-b border-gray-100">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <FiFileText className="w-4 h-4 text-customMidGray flex-shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-customDarkGray">CV / Resume</p>
-                        {user.resumeName ? (
-                          <p className="text-xs text-customMidGray truncate">{user.resumeName}</p>
-                        ) : (
-                          <p className="text-xs text-customMidGray">No file uploaded</p>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => cvInputRef.current?.click()}
-                      disabled={uploadingCv}
-                      className="text-customBlue hover:text-blue-600 p-1 flex-shrink-0"
-                      title={user.resumeUrl ? "Change CV" : "Upload CV"}
-                    >
-                      {uploadingCv ? (
-                        <div className="w-4 h-4 border-2 border-customBlue border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <FiUpload className="w-4 h-4" />
-                      )}
-                    </button>
-                    <input
-                      ref={cvInputRef}
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      onChange={handleCvUpload}
-                      className="hidden"
-                    />
-                  </div>
-                  {cvError && (
-                    <p className="text-xs text-red-500 mt-1">{cvError}</p>
-                  )}
-                </div>
 
                 <div className="py-1 max-h-[300px] overflow-y-auto">
                   {profileMenuItems.map((item) => (
