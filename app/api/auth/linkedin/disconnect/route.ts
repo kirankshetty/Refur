@@ -29,6 +29,8 @@ export async function POST() {
         linkedinEmail: "",
         linkedinPicture: "",
         linkedinConnectedAt: "",
+        linkedinClientId: "",
+        linkedinClientSecretEnc: "",
       },
       $set: { updatedAt: new Date() },
     }

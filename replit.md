@@ -73,13 +73,17 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 
 ## LinkedIn OAuth Integration
 - OAuth 2.0 Authorization Code Flow with CSRF protection (server-side state stored in `linkedin_oauth_states` collection with TTL)
+- Per-user LinkedIn credentials: users enter their own Client ID and Client Secret in Settings
+- Credentials stored per-user in MongoDB (client secret encrypted AES-256-CBC at rest)
 - Callback validates session + state match before linking
 - Access tokens encrypted (AES-256-CBC) before storage in MongoDB `users` collection
-- API routes: `/api/auth/linkedin/authorize`, `/callback`, `/status`, `/disconnect`
-- Settings page has "Connect LinkedIn" section with connect/disconnect UI
+- API routes: `/api/auth/linkedin/authorize`, `/callback`, `/status`, `/disconnect`, `/credentials`
+- Settings page has "Connect LinkedIn" section with credential inputs and connect/disconnect UI
 - Scopes: openid, profile, email (open permissions, no partner approval needed)
+- Falls back to server-level LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET env vars if no per-user credentials
 
 ## Recent Changes
+- 2026-02-08: Added per-user LinkedIn Client ID and Client Secret input fields in Settings, stored encrypted in MongoDB
 - 2026-02-08: Added LinkedIn OAuth 2.0 integration with CSRF-protected state, encrypted token storage, connect/disconnect UI in Settings
 - 2026-02-08: Added AI Candidate Finder using OpenAI (gpt-4o-mini via Replit AI Integrations) to recommend matching users from platform + generate LinkedIn search URLs
 - 2026-02-08: Created /api/recommend-candidates endpoint with PII masking (masked email/phone), ObjectId validation, session auth

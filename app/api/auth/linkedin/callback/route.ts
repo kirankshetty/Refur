@@ -6,11 +6,20 @@ import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
-function encryptToken(token: string): string {
-  const key = crypto
-    .createHash("sha256")
-    .update(process.env.LINKEDIN_CLIENT_SECRET || "fallback-key")
-    .digest();
+const ENC_KEY_SOURCE = "refur-linkedin-creds-encryption-key-v1";
+
+function decryptValue(encrypted: string): string {
+  const key = crypto.createHash("sha256").update(ENC_KEY_SOURCE).digest();
+  const [ivHex, encData] = encrypted.split(":");
+  const iv = Buffer.from(ivHex, "hex");
+  const decipher = crypto.createDecipheriv("aes-256-cbc", key, iv);
+  let decrypted = decipher.update(encData, "hex", "utf8");
+  decrypted += decipher.final("utf8");
+  return decrypted;
+}
+
+function encryptToken(token: string, secret: string): string {
+  const key = crypto.createHash("sha256").update(secret).digest();
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
   let encrypted = cipher.update(token, "utf8", "hex");
@@ -67,8 +76,24 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const clientId = process.env.LINKEDIN_CLIENT_ID;
-  const clientSecret = process.env.LINKEDIN_CLIENT_SECRET;
+  const user = await db.collection("users").findOne(
+    { _id: new ObjectId(sessionUserId) },
+    { projection: { linkedinClientId: 1, linkedinClientSecretEnc: 1 } }
+  );
+
+  const clientId = user?.linkedinClientId || process.env.LINKEDIN_CLIENT_ID;
+  let clientSecret: string | undefined;
+
+  if (user?.linkedinClientSecretEnc) {
+    try {
+      clientSecret = decryptValue(user.linkedinClientSecretEnc);
+    } catch {
+      clientSecret = undefined;
+    }
+  }
+  if (!clientSecret) {
+    clientSecret = process.env.LINKEDIN_CLIENT_SECRET;
+  }
 
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
@@ -110,7 +135,7 @@ export async function GET(req: NextRequest) {
 
     const profileData = profileRes.ok ? await profileRes.json() : {};
 
-    const encryptedToken = encryptToken(tokenData.access_token);
+    const encryptedToken = encryptToken(tokenData.access_token, clientSecret);
 
     await db.collection("users").updateOne(
       { _id: new ObjectId(sessionUserId) },

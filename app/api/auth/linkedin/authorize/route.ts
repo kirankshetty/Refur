@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 import { cookies } from "next/headers";
 import crypto from "crypto";
 
@@ -21,17 +22,23 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const clientId = process.env.LINKEDIN_CLIENT_ID;
+  const { db } = await connectToDatabase();
+
+  const user = await db.collection("users").findOne(
+    { _id: new ObjectId(userId) },
+    { projection: { linkedinClientId: 1 } }
+  );
+
+  const clientId = user?.linkedinClientId || process.env.LINKEDIN_CLIENT_ID;
   if (!clientId) {
     return NextResponse.json(
-      { error: "LinkedIn integration not configured" },
-      { status: 500 }
+      { error: "Please enter your LinkedIn Client ID and Client Secret first" },
+      { status: 400 }
     );
   }
 
   const state = crypto.randomBytes(32).toString("hex");
 
-  const { db } = await connectToDatabase();
   await db.collection("linkedin_oauth_states").insertOne({
     state,
     userId,

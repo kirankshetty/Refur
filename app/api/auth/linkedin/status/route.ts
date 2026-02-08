@@ -26,6 +26,8 @@ export async function GET() {
         linkedinPicture: 1,
         linkedinConnectedAt: 1,
         linkedinTokenExpiresAt: 1,
+        linkedinClientId: 1,
+        linkedinClientSecretEnc: 1,
       },
     }
   );
@@ -45,5 +47,7 @@ export async function GET() {
     email: user.linkedinEmail || null,
     picture: user.linkedinPicture || null,
     connectedAt: user.linkedinConnectedAt || null,
+    hasCredentials: !!(user.linkedinClientId && user.linkedinClientSecretEnc),
+    clientId: user.linkedinClientId || null,
   });
 }
