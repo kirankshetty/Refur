@@ -6,7 +6,7 @@ const transporter = nodemailer.createTransport({
   secure: false,
   auth: {
     user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    pass: process.env.SMTP_PASSWORD,
   },
 });
 
@@ -15,7 +15,7 @@ export async function sendOtpEmail(
   otp: string,
   name?: string
 ): Promise<boolean> {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASSWORD) {
     console.log(`[DEV MODE] OTP for ${email}: ${otp}`);
     return true;
   }
