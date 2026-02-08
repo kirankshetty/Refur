@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const referrals = await db
     .collection("referrals")
-    .find({ referredBy: userOid })
+    .find({ $or: [{ referredBy: userOid }, { referredBy: userId }] })
     .sort({ createdAt: -1 })
     .toArray();
 
