@@ -24,6 +24,11 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
   - `config/` - App configuration (API_BASE_URL points to /api)
   - `apply/` - Application pages with dynamic slug routing
   - `privacy-policy/` - Privacy policy page
+  - `dashboard/` - Authenticated user dashboard
+    - `layout.tsx` - Dashboard layout with sidebar nav, top navbar, profile dropdown
+    - `page.tsx` - Dashboard home (welcome, stats)
+    - `referrals/page.tsx` - My Referrals page
+    - `explore/page.tsx` - Explore opportunities page
 - `lib/` - Shared utilities
   - `mongodb.ts` - MongoDB connection singleton
   - `session.ts` - Session creation/validation/deletion with SHA-256 hashed tokens
@@ -62,6 +67,8 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Logout deletes session from DB via DELETE `/api/auth/me`
 
 ## Recent Changes
+- 2026-02-08: Added post-login dashboard with sidebar nav (Dashboard, My Referrals, Explore) and profile dropdown with 11 menu items
+- 2026-02-08: Configured Gmail SMTP (admin@refur.app) for OTP emails
 - 2026-02-08: Secured session management with DB-validated hashed tokens
 - 2026-02-08: Added session validation to /me and /update-roles endpoints
 - 2026-02-08: Integrated MongoDB dev database with Next.js API routes
