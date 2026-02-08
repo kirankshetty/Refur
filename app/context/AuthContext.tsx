@@ -11,6 +11,7 @@ type User = {
   resumeUrl?: string;
   resumeName?: string;
   linkedinProfile?: string;
+  linkedinConnected?: boolean;
 };
 
 type AuthContextType = {

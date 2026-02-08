@@ -1,6 +1,7 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useSearchParams } from "next/navigation";
 import {
   FiGrid,
   FiSliders,
@@ -10,7 +11,13 @@ import {
   FiGlobe,
   FiBell,
   FiEdit2,
+  FiCheck,
+  FiAlertCircle,
+  FiLoader,
+  FiLink2,
+  FiX,
 } from "react-icons/fi";
+import { FaLinkedin } from "react-icons/fa";
 
 const settingsItems = [
   { label: "Referral Categories", icon: FiGrid, editable: true },
@@ -22,8 +29,100 @@ const settingsItems = [
   { label: "Notification Settings", icon: FiBell, editable: false },
 ];
 
+type LinkedInStatus = {
+  connected: boolean;
+  expired: boolean;
+  name: string | null;
+  email: string | null;
+  picture: string | null;
+  connectedAt: string | null;
+};
+
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const searchParams = useSearchParams();
+  const [linkedinStatus, setLinkedinStatus] = useState<LinkedInStatus | null>(null);
+  const [linkedinLoading, setLinkedinLoading] = useState(true);
+  const [connectingLinkedin, setConnectingLinkedin] = useState(false);
+  const [disconnectingLinkedin, setDisconnectingLinkedin] = useState(false);
+  const [linkedinMessage, setLinkedinMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    fetchLinkedinStatus();
+  }, []);
+
+  useEffect(() => {
+    const linkedinParam = searchParams.get("linkedin");
+    if (linkedinParam === "success") {
+      setLinkedinMessage({ type: "success", text: "LinkedIn account connected successfully!" });
+      fetchLinkedinStatus();
+      refreshUser();
+      window.history.replaceState({}, "", "/dashboard/settings");
+    } else if (linkedinParam === "error") {
+      const reason = searchParams.get("reason") || "unknown";
+      const messages: Record<string, string> = {
+        user_cancelled_or_denied: "LinkedIn authorization was cancelled.",
+        missing_params: "Missing authorization parameters.",
+        invalid_state: "Invalid authorization state.",
+        not_configured: "LinkedIn integration is not configured.",
+        token_exchange_failed: "Failed to connect with LinkedIn. Please try again.",
+        server_error: "An unexpected error occurred. Please try again.",
+      };
+      setLinkedinMessage({ type: "error", text: messages[reason] || `Connection failed: ${reason}` });
+      window.history.replaceState({}, "", "/dashboard/settings");
+    }
+  }, [searchParams, refreshUser]);
+
+  const fetchLinkedinStatus = async () => {
+    try {
+      const res = await fetch("/api/auth/linkedin/status");
+      const data = await res.json();
+      if (res.ok) {
+        setLinkedinStatus(data);
+      }
+    } catch {
+      console.error("Failed to fetch LinkedIn status");
+    } finally {
+      setLinkedinLoading(false);
+    }
+  };
+
+  const handleConnectLinkedin = async () => {
+    setConnectingLinkedin(true);
+    setLinkedinMessage(null);
+    try {
+      const res = await fetch("/api/auth/linkedin/authorize");
+      const data = await res.json();
+      if (res.ok && data.authUrl) {
+        window.location.href = data.authUrl;
+      } else {
+        setLinkedinMessage({ type: "error", text: data.error || "Failed to start LinkedIn authorization." });
+        setConnectingLinkedin(false);
+      }
+    } catch {
+      setLinkedinMessage({ type: "error", text: "Failed to connect. Please try again." });
+      setConnectingLinkedin(false);
+    }
+  };
+
+  const handleDisconnectLinkedin = async () => {
+    setDisconnectingLinkedin(true);
+    setLinkedinMessage(null);
+    try {
+      const res = await fetch("/api/auth/linkedin/disconnect", { method: "POST" });
+      if (res.ok) {
+        setLinkedinStatus({ connected: false, expired: false, name: null, email: null, picture: null, connectedAt: null });
+        setLinkedinMessage({ type: "success", text: "LinkedIn account disconnected." });
+        refreshUser();
+      } else {
+        setLinkedinMessage({ type: "error", text: "Failed to disconnect LinkedIn." });
+      }
+    } catch {
+      setLinkedinMessage({ type: "error", text: "Failed to disconnect. Please try again." });
+    } finally {
+      setDisconnectingLinkedin(false);
+    }
+  };
 
   if (!user) return null;
 
@@ -32,6 +131,149 @@ export default function SettingsPage() {
       <h1 className="text-2xl sm:text-3xl font-semibold text-customDarkGray mb-6">
         Settings
       </h1>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+        <div className="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+            <FaLinkedin className="w-5 h-5 text-blue-600" />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-customDarkGray">Connect LinkedIn</h2>
+            <p className="text-sm text-customMidGray">
+              Grant access to your LinkedIn account for AI-powered networking
+            </p>
+          </div>
+        </div>
+
+        <div className="px-5 sm:px-6 py-5">
+          {linkedinMessage && (
+            <div
+              className={`flex items-start gap-2 p-3 rounded-xl mb-4 text-sm ${
+                linkedinMessage.type === "success"
+                  ? "bg-green-50 text-green-700 border border-green-100"
+                  : "bg-red-50 text-red-700 border border-red-100"
+              }`}
+            >
+              {linkedinMessage.type === "success" ? (
+                <FiCheck className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              ) : (
+                <FiAlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              )}
+              <span>{linkedinMessage.text}</span>
+              <button
+                onClick={() => setLinkedinMessage(null)}
+                className="ml-auto flex-shrink-0"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {linkedinLoading ? (
+            <div className="flex items-center gap-2 text-customMidGray py-4">
+              <FiLoader className="w-4 h-4 animate-spin" />
+              <span className="text-sm">Checking LinkedIn connection...</span>
+            </div>
+          ) : linkedinStatus?.connected ? (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4 p-4 bg-green-50 rounded-xl border border-green-100">
+                {linkedinStatus.picture && (
+                  <img
+                    src={linkedinStatus.picture}
+                    alt=""
+                    className="w-12 h-12 rounded-full border-2 border-white shadow-sm"
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <FiCheck className="w-4 h-4 text-green-600" />
+                    <span className="text-sm font-semibold text-green-700">Connected</span>
+                  </div>
+                  {linkedinStatus.name && (
+                    <p className="text-sm font-medium text-customDarkGray mt-0.5">{linkedinStatus.name}</p>
+                  )}
+                  {linkedinStatus.email && (
+                    <p className="text-xs text-customMidGray">{linkedinStatus.email}</p>
+                  )}
+                  {linkedinStatus.connectedAt && (
+                    <p className="text-xs text-customMidGray mt-1">
+                      Connected {new Date(linkedinStatus.connectedAt).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                <FiLink2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-blue-700">
+                  Your LinkedIn account is connected. AI processes can access your authorized LinkedIn data to help find and recommend candidates from your network.
+                </p>
+              </div>
+
+              <button
+                onClick={handleDisconnectLinkedin}
+                disabled={disconnectingLinkedin}
+                className="text-sm text-red-600 hover:text-red-700 hover:underline disabled:opacity-50 flex items-center gap-1.5 transition"
+              >
+                {disconnectingLinkedin ? (
+                  <FiLoader className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <FiX className="w-3.5 h-3.5" />
+                )}
+                Disconnect LinkedIn
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {linkedinStatus?.expired && (
+                <div className="flex items-start gap-2 p-3 bg-yellow-50 rounded-xl border border-yellow-100">
+                  <FiAlertCircle className="w-4 h-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-yellow-700">
+                    Your LinkedIn connection has expired. Please reconnect to continue using AI-powered networking features.
+                  </p>
+                </div>
+              )}
+
+              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <p className="text-sm text-customDarkGray font-medium mb-2">
+                  Why connect LinkedIn?
+                </p>
+                <ul className="space-y-2 text-xs text-customMidGray">
+                  <li className="flex items-start gap-2">
+                    <FiCheck className="w-3.5 h-3.5 text-green-500 mt-0.5 flex-shrink-0" />
+                    Allow AI to access your network for better candidate recommendations
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FiCheck className="w-3.5 h-3.5 text-green-500 mt-0.5 flex-shrink-0" />
+                    Automatically import your professional profile data
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FiCheck className="w-3.5 h-3.5 text-green-500 mt-0.5 flex-shrink-0" />
+                    Enhanced referral matching using your connections
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                onClick={handleConnectLinkedin}
+                disabled={connectingLinkedin}
+                className="w-full flex items-center justify-center gap-2 bg-[#0A66C2] hover:bg-[#004182] text-white font-medium py-3 px-4 rounded-xl transition disabled:opacity-60"
+              >
+                {connectingLinkedin ? (
+                  <FiLoader className="w-5 h-5 animate-spin" />
+                ) : (
+                  <FaLinkedin className="w-5 h-5" />
+                )}
+                {connectingLinkedin ? "Connecting..." : linkedinStatus?.expired ? "Reconnect LinkedIn" : "Connect LinkedIn"}
+              </button>
+
+              <p className="text-xs text-customMidGray text-center">
+                You&apos;ll be redirected to LinkedIn to authorize access. You can disconnect anytime.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="divide-y divide-gray-100">

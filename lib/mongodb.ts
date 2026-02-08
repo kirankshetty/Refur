@@ -20,5 +20,9 @@ export async function connectToDatabase(): Promise<{
   cachedClient = client;
   cachedDb = db;
 
+  db.collection("linkedin_oauth_states")
+    .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+    .catch(() => {});
+
   return { client, db };
 }

@@ -60,6 +60,7 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 
 ## Configuration
 - `MONGODB_URI` secret required for database connection
+- `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` secrets for LinkedIn OAuth
 - Remote image patterns configured for AWS S3 bucket (refur-app.s3.ap-south-1.amazonaws.com)
 - API calls use local `/api` routes instead of external `api.refur.app`
 
@@ -70,7 +71,16 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - OTP verified with null checks on `otpSentAt` field
 - Logout deletes session from DB via DELETE `/api/auth/me`
 
+## LinkedIn OAuth Integration
+- OAuth 2.0 Authorization Code Flow with CSRF protection (server-side state stored in `linkedin_oauth_states` collection with TTL)
+- Callback validates session + state match before linking
+- Access tokens encrypted (AES-256-CBC) before storage in MongoDB `users` collection
+- API routes: `/api/auth/linkedin/authorize`, `/callback`, `/status`, `/disconnect`
+- Settings page has "Connect LinkedIn" section with connect/disconnect UI
+- Scopes: openid, profile, email (open permissions, no partner approval needed)
+
 ## Recent Changes
+- 2026-02-08: Added LinkedIn OAuth 2.0 integration with CSRF-protected state, encrypted token storage, connect/disconnect UI in Settings
 - 2026-02-08: Added AI Candidate Finder using OpenAI (gpt-4o-mini via Replit AI Integrations) to recommend matching users from platform + generate LinkedIn search URLs
 - 2026-02-08: Created /api/recommend-candidates endpoint with PII masking (masked email/phone), ObjectId validation, session auth
 - 2026-02-08: Added AI Candidate Finder UI section to Refer Candidate modals on both Explore and My Referrals pages
