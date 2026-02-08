@@ -10,28 +10,22 @@ import content from "../../public/data/HeroSection.json"
 import useCloseOnOutsideClick from "../hooks/useCloseOnOutsideClick"
 import { routes } from "../../public/data/DropdownMenu"
 import LogoImg from "../../public/assets/images/logo.png"
+import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import AuthModal from "../components/AuthModal";
-import { FiUser, FiLogOut } from "react-icons/fi";
+import { FiUser } from "react-icons/fi";
 
 export const HeroSection = () => {
   const [showNavbarItems, setShowNavbarItems] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const ref = useRef(null);
-  const userMenuRef = useRef(null);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const handleOutsideClick = () => {
     setShowNavbarItems(false);
   }
 
   useCloseOnOutsideClick(ref, handleOutsideClick);
-
-  const handleLogout = async () => {
-    await logout();
-    setShowUserMenu(false);
-  };
 
   return (
     <header
@@ -98,14 +92,15 @@ export const HeroSection = () => {
                       className="w-full p-[0.08rem] rounded-xl"
                     >
                       {user ? (
-                        <button
-                          onClick={() => { handleLogout(); setShowNavbarItems(false); }}
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setShowNavbarItems(false)}
                           className="flex items-center justify-center w-full p-5 rounded-xl bg-customBlue text-white"
                         >
                           <span className="flex gap-2 text-lg font-medium items-center">
-                            <FiLogOut /> Logout
+                            <FiUser /> Dashboard
                           </span>
-                        </button>
+                        </Link>
                       ) : (
                         <button
                           onClick={() => { setShowAuthModal(true); setShowNavbarItems(false); }}
@@ -161,29 +156,13 @@ export const HeroSection = () => {
 
           {/* Login/Register or User button */}
           {user ? (
-            <div className="relative hidden md:flex">
-              <button
-                onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2 text-customBlue bg-white px-4 rounded-full h-10 font-medium shadow hover:shadow-lg transition duration-100"
-              >
-                <FiUser className="w-4 h-4" />
-                <span className="max-w-[100px] truncate">{user.name.split(" ")[0]}</span>
-              </button>
-              {showUserMenu && (
-                <div className="absolute right-0 top-12 bg-white rounded-xl shadow-lg py-2 min-w-[160px] z-50">
-                  <div className="px-4 py-2 border-b border-gray-100">
-                    <p className="text-sm font-medium text-customDarkGray truncate">{user.name}</p>
-                    <p className="text-xs text-customMidGray truncate">{user.email}</p>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-red-50 flex items-center gap-2"
-                  >
-                    <FiLogOut /> Logout
-                  </button>
-                </div>
-              )}
-            </div>
+            <Link
+              href="/dashboard"
+              className="hidden md:flex items-center gap-2 text-customBlue bg-white px-4 rounded-full h-10 font-medium shadow hover:shadow-lg transition duration-100"
+            >
+              <FiUser className="w-4 h-4" />
+              <span className="max-w-[100px] truncate">{user.name.split(" ")[0]}</span>
+            </Link>
           ) : (
             <button
               onClick={() => setShowAuthModal(true)}

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { IoClose } from "react-icons/io5";
 
@@ -11,6 +12,7 @@ type AuthModalProps = {
 type Step = "choice" | "login" | "login-otp" | "register" | "role-select" | "success";
 
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
+  const router = useRouter();
   const { login, verifyOtp, register, updateRoles } = useAuth();
 
   const [step, setStep] = useState<Step>("choice");
@@ -80,6 +82,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       setError(result.error);
     } else {
       handleClose();
+      router.push("/dashboard");
     }
   };
 
