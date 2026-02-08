@@ -12,7 +12,11 @@ import {
   FiChevronUp,
   FiCompass,
   FiFileText,
+  FiZap,
+  FiExternalLink,
+  FiUser,
 } from "react-icons/fi";
+import { FaLinkedin } from "react-icons/fa";
 import Link from "next/link";
 
 type Referral = {
@@ -297,6 +301,16 @@ export default function ReferralsPage() {
   );
 }
 
+type Recommendation = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  linkedin: string;
+  hasResume: boolean;
+  reason: string;
+};
+
 function ReferCandidateModal({
   product,
   user,
@@ -318,6 +332,42 @@ function ReferCandidateModal({
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [aiRecs, setAiRecs] = useState<Recommendation[]>([]);
+  const [linkedinSearchUrl, setLinkedinSearchUrl] = useState("");
+  const [searchTip, setSearchTip] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiLoaded, setAiLoaded] = useState(false);
+  const [aiError, setAiError] = useState("");
+
+  const fetchAiRecommendations = async () => {
+    setAiLoading(true);
+    setAiError("");
+    try {
+      const res = await fetch("/api/recommend-candidates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product._id }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setAiRecs(data.recommendations || []);
+        setLinkedinSearchUrl(data.linkedinSearchUrl || "");
+        setSearchTip(data.searchTip || "");
+        setAiLoaded(true);
+      } else {
+        setAiError("Could not find recommendations right now. Try again later.");
+      }
+    } catch {
+      setAiError("Could not find recommendations right now. Try again later.");
+    }
+    setAiLoading(false);
+  };
+
+  const selectRecommendation = (rec: Recommendation) => {
+    setName(rec.name || "");
+    if (rec.phone && !rec.phone.startsWith("***")) setMobile(rec.phone);
+    if (rec.email && !rec.email.includes("***")) setEmail(rec.email);
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -430,6 +480,90 @@ function ReferCandidateModal({
         </div>
 
         <div className="px-5 py-4 space-y-4">
+          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <FiZap className="w-4 h-4 text-indigo-600" />
+                <span className="text-sm font-semibold text-indigo-700">AI Candidate Finder</span>
+              </div>
+              {!aiLoaded && (
+                <button
+                  onClick={fetchAiRecommendations}
+                  disabled={aiLoading}
+                  className="text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition disabled:opacity-50 flex items-center gap-1"
+                >
+                  {aiLoading ? (
+                    <>
+                      <div className="simple-spinner" style={{ width: 12, height: 12 }}><span></span></div>
+                      Finding...
+                    </>
+                  ) : (
+                    <>
+                      <FiZap className="w-3 h-3" />
+                      Find Candidates
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-indigo-600 mb-3">
+              {aiLoaded
+                ? "Click a candidate to auto-fill their details below."
+                : "Use AI to find matching candidates from our network and LinkedIn."}
+            </p>
+
+            {aiError && (
+              <p className="text-xs text-red-500 mb-2">{aiError}</p>
+            )}
+
+            {aiLoaded && (
+              <div className="space-y-2">
+                {aiRecs.length > 0 && (
+                  <div className="space-y-2 mb-3">
+                    {aiRecs.map((rec) => (
+                      <button
+                        key={rec.id}
+                        onClick={() => selectRecommendation(rec)}
+                        className="w-full text-left bg-white border border-indigo-100 rounded-lg p-3 hover:border-indigo-300 hover:shadow-sm transition"
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <FiUser className="w-3.5 h-3.5 text-indigo-500" />
+                          <span className="text-sm font-medium text-customDarkGray">{rec.name}</span>
+                          {rec.linkedin && <FaLinkedin className="w-3.5 h-3.5 text-blue-600" title="Has LinkedIn profile" />}
+                          {rec.hasResume && <FiFileText className="w-3.5 h-3.5 text-emerald-500" title="Has resume" />}
+                        </div>
+                        <p className="text-xs text-customMidGray">{rec.reason}</p>
+                        {(rec.email || rec.phone) && (
+                          <p className="text-xs text-indigo-400 mt-1">{[rec.email, rec.phone].filter(Boolean).join(" · ")}</p>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {aiRecs.length === 0 && (
+                  <p className="text-xs text-indigo-500 italic mb-2">No matching candidates found in our network yet.</p>
+                )}
+
+                {linkedinSearchUrl && (
+                  <a
+                    href={linkedinSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-2.5 hover:bg-blue-50 transition"
+                  >
+                    <FaLinkedin className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm font-medium text-blue-700">Search on LinkedIn</span>
+                      {searchTip && <p className="text-xs text-customMidGray mt-0.5 truncate">{searchTip}</p>}
+                    </div>
+                    <FiExternalLink className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-customDarkGray mb-1.5">
               Upload CV / Resume
