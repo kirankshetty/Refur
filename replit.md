@@ -1,26 +1,46 @@
 # Refur Frontend
 
 ## Overview
-Refur is a referral marketplace frontend application ("India's #1 Referral Marketplace"). It's built with Next.js 14 and allows users to explore referral/sponsor opportunities and download the mobile app.
+Refur is a referral marketplace frontend application ("India's #1 Referral Marketplace"). It's built with Next.js 14 and allows users to explore referral/sponsor opportunities and download the mobile app. The frontend is now integrated with a MongoDB dev database for data storage.
 
 ## Tech Stack
 - **Framework**: Next.js 14 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS + custom CSS
+- **Database**: MongoDB (connection via MONGODB_URI secret)
 - **UI Libraries**: Framer Motion, React Icons, CoreUI Icons, React Accordion
 - **Node.js**: v20
 
 ## Project Structure
 - `app/` - Next.js App Router pages and components
+  - `api/` - Next.js API routes (connected to MongoDB)
+    - `product/link/` - GET product and user data by encoded link
+    - `referral/link/create/` - POST create new referral
+    - `referral/link/verify/[id]/` - POST verify referral OTP
+    - `referral/upload/resume/` - POST upload resume file
   - `components/` - Reusable UI components (Navbar, Button, Input, Product)
   - `sections/` - Page sections (Hero, FAQ, Footer, HowItWorks, etc.)
   - `hooks/` - Custom hooks (API requests, outside click)
-  - `config/` - App configuration
+  - `config/` - App configuration (API_BASE_URL points to /api)
   - `apply/` - Application pages with dynamic slug routing
   - `privacy-policy/` - Privacy policy page
-- `public/` - Static assets (images, data JSON files)
+- `lib/` - Shared utilities
+  - `mongodb.ts` - MongoDB connection singleton
+- `public/` - Static assets (images, data JSON files, uploaded resumes)
 - `next.config.js` - Next.js configuration
 - `tailwind.config.ts` - Tailwind CSS configuration
+
+## MongoDB Collections
+- `users` - User accounts with roles (referrer, sponsor, admin)
+- `products` - Job/referral listings
+- `organizations` - Companies/organizations
+- `referrals` - Referral applications
+- `roles` - User roles (ADMIN, REFERRER, SPONSOR, etc.)
+- `categories` - Product categories
+- `wallets` - User wallet balances
+- `transactions` - Payment transactions
+- `notifications` - User notifications
+- `bookmarks`, `banks`, `userbankdetails`, `reviews`, `banners`, `promotionrequests`
 
 ## Development
 - **Dev server**: `npm run dev` (runs on port 5000, bound to 0.0.0.0)
@@ -28,4 +48,11 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - **Start**: `npm start`
 
 ## Configuration
+- `MONGODB_URI` secret required for database connection
 - Remote image patterns configured for AWS S3 bucket (refur-app.s3.ap-south-1.amazonaws.com)
+- API calls use local `/api` routes instead of external `api.refur.app`
+
+## Recent Changes
+- 2026-02-08: Integrated MongoDB dev database with Next.js API routes
+- 2026-02-08: Updated company name to GreyOctopusLabs LLP
+- 2026-02-08: Updated copyright year to 2026

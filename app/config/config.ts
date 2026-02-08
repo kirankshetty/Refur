@@ -1,5 +1,4 @@
-export const API_BASE_URL ="https://api.refur.app/api";
-// export const API_BASE_URL ="http://backend-server-env.eba-axe4mwz2.ap-south-1.elasticbeanstalk.com/api";
+export const API_BASE_URL = "/api";
 export const APIS = {
   uploadResume: "/referral/upload/resume",
   deleteResume: "/referral/delete/resume",
