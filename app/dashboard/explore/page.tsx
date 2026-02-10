@@ -22,6 +22,7 @@ import {
   FiStar,
   FiLoader,
   FiGlobe,
+  FiLink2,
 } from "react-icons/fi";
 import { FaLinkedin } from "react-icons/fa";
 
@@ -659,6 +660,46 @@ function ReferCandidateModal({
   const [liNetworkError, setLiNetworkError] = useState("");
   const [liNetworkLoaded, setLiNetworkLoaded] = useState(false);
 
+  const [hsResults, setHsResults] = useState<Array<{
+    name: string;
+    title?: string;
+    company?: string;
+    location?: string;
+    matchScore?: number;
+    reason?: string;
+    connectionPath?: string;
+    profileUrl?: string;
+  }>>([]);
+  const [hsLoading, setHsLoading] = useState(false);
+  const [hsLoaded, setHsLoaded] = useState(false);
+  const [hsError, setHsError] = useState("");
+
+  const fetchHappenStance = async () => {
+    setHsLoading(true);
+    setHsError("");
+    try {
+      const res = await fetch("/api/happenstance/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product._id }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setHsResults(data.candidates || []);
+        setHsLoaded(true);
+      } else {
+        setHsError(data.error || "Could not search your network.");
+      }
+    } catch {
+      setHsError("Failed to search your network. Please try again.");
+    }
+    setHsLoading(false);
+  };
+
+  const selectHsCandidate = (c: typeof hsResults[0]) => {
+    setName(c.name || "");
+  };
+
   const fetchLinkedinNetwork = async () => {
     setLiNetworkLoading(true);
     setLiNetworkError("");
@@ -908,6 +949,96 @@ function ReferCandidateModal({
                     </div>
                     <FiExternalLink className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                   </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <FiZap className="w-4 h-4 text-orange-600" />
+                <span className="text-sm font-semibold text-orange-700">HappenStance</span>
+              </div>
+              {!hsLoaded && (
+                <button
+                  onClick={fetchHappenStance}
+                  disabled={hsLoading}
+                  className="text-xs px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition disabled:opacity-50 flex items-center gap-1"
+                >
+                  {hsLoading ? (
+                    <>
+                      <FiLoader className="w-3 h-3 animate-spin" />
+                      Searching...
+                    </>
+                  ) : (
+                    <>
+                      <FiZap className="w-3 h-3" />
+                      Search Network
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-orange-600 mb-3">
+              {hsLoaded
+                ? `Found ${hsResults.length} candidate${hsResults.length !== 1 ? "s" : ""} from your network.`
+                : "Use HappenStance AI to find matching candidates from your professional network."}
+            </p>
+
+            {hsError && (
+              <p className="text-xs text-red-500 mb-2">{hsError}</p>
+            )}
+
+            {hsLoaded && (
+              <div className="space-y-2">
+                {hsResults.length > 0 ? (
+                  <div className="space-y-2">
+                    {hsResults.map((c, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => selectHsCandidate(c)}
+                        className="w-full text-left bg-white border border-orange-100 rounded-lg p-3 hover:border-orange-300 hover:shadow-sm transition"
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <FiUser className="w-3.5 h-3.5 text-orange-500" />
+                          <span className="text-sm font-medium text-customDarkGray">{c.name}</span>
+                          {c.matchScore && (
+                            <span className="text-xs bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-medium">
+                              {Math.round(c.matchScore * 100)}% match
+                            </span>
+                          )}
+                          {c.profileUrl && (
+                            <a
+                              href={c.profileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="ml-auto"
+                            >
+                              <FiExternalLink className="w-3 h-3 text-orange-400 hover:text-orange-600" />
+                            </a>
+                          )}
+                        </div>
+                        {(c.title || c.company) && (
+                          <p className="text-xs text-customMidGray">
+                            {[c.title, c.company].filter(Boolean).join(" at ")}
+                          </p>
+                        )}
+                        {c.reason && (
+                          <p className="text-xs text-orange-500 mt-1">{c.reason}</p>
+                        )}
+                        {c.connectionPath && (
+                          <p className="text-[10px] text-customMidGray mt-1 flex items-center gap-1">
+                            <FiLink2 className="w-3 h-3" />
+                            {c.connectionPath}
+                          </p>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-orange-500 italic">No matching candidates found in your network.</p>
                 )}
               </div>
             )}

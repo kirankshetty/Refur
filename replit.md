@@ -82,7 +82,21 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Scopes: openid, profile, email (open permissions, no partner approval needed)
 - Falls back to server-level LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET env vars if no per-user credentials
 
+## HappenStance Integration
+- AI-powered professional network search using `happenstance-ai` npm package
+- Per-user API key stored encrypted (AES-256-CBC) in MongoDB `users` collection (`happenstanceApiKeyEnc` field)
+- API routes: `/api/happenstance/credentials` (POST save / DELETE remove), `/api/happenstance/status` (GET check), `/api/happenstance/search` (POST search)
+- Settings page has "HappenStance" section with API key input, save/update/remove functionality
+- Search builds natural language description from job details and queries HappenStance research API
+- Results include candidate name, title, company, match score, connection path, profile URL
+- HappenStance section added to Refer Candidate modals on both Explore and My Referrals pages
+- Clicking a candidate auto-fills the referral form name field
+
 ## Recent Changes
+- 2026-02-10: Added HappenStance AI integration for network-based candidate search
+- 2026-02-10: Created /api/happenstance/search, /credentials, /status endpoints with encrypted API key storage
+- 2026-02-10: Added HappenStance configuration section in Settings page
+- 2026-02-10: Added HappenStance search section to Refer Candidate modals on both Explore and My Referrals pages
 - 2026-02-08: Added LinkedIn Network Candidate Search: uses LinkedIn Connections API (if partner access) or AI-generated 1st-degree network search strategies
 - 2026-02-08: Created /api/linkedin/network-candidates endpoint with LinkedIn API integration and OpenAI fallback search strategies
 - 2026-02-08: Added LinkedIn Network section to Refer Candidate modals on both Explore and My Referrals pages
