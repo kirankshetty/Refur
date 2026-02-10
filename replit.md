@@ -92,7 +92,18 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - HappenStance section added to Refer Candidate modals on both Explore and My Referrals pages
 - Clicking a candidate auto-fills the referral form name field
 
+## Refer a Friend
+- Dedicated page at `/dashboard/refer-a-friend` for referring friends to the platform
+- Users earn 10 coins per referral, credited immediately to their wallet
+- API: `/api/refer-friend` (POST create referral + award coins, GET list referrals)
+- Duplicate detection by email prevents re-referring same friend
+- MongoDB collections: `friend_referrals` for referral records, `wallets` for coin balance, `transactions` for coin history
+- Ribbon banner at top of dashboard ("Need more coins? Refer a friend") with dismiss option, similar to Replit
+- Sidebar menu item "Refer a Friend" placed above Settings
+
 ## Recent Changes
+- 2026-02-10: Added Refer a Friend feature with 10 coins per referral, dedicated page, sidebar menu, and ribbon banner
+- 2026-02-10: Created /api/refer-friend endpoint with wallet coin awarding and duplicate detection
 - 2026-02-10: Added HappenStance AI integration for network-based candidate search
 - 2026-02-10: Created /api/happenstance/search, /credentials, /status endpoints with encrypted API key storage
 - 2026-02-10: Added HappenStance configuration section in Settings page

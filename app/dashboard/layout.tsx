@@ -16,6 +16,7 @@ import {
   FiX,
   FiEdit2,
   FiRefreshCw,
+  FiGift,
 } from "react-icons/fi";
 
 const sidebarItems = [
@@ -23,6 +24,7 @@ const sidebarItems = [
   { label: "My Profile", href: "/dashboard/profile", icon: FiUser },
   { label: "My Referrals", href: "/dashboard/referrals", icon: FiUsers },
   { label: "Explore", href: "/dashboard/explore", icon: FiCompass },
+  { label: "Refer a Friend", href: "/dashboard/refer-a-friend", icon: FiGift },
   { label: "Settings", href: "/dashboard/settings", icon: FiSettings },
 ];
 
@@ -42,6 +44,7 @@ export default function DashboardLayout({
   const [editPhone, setEditPhone] = useState("");
   const [headerSaving, setHeaderSaving] = useState(false);
   const [headerError, setHeaderError] = useState("");
+  const [showReferBanner, setShowReferBanner] = useState(true);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -334,8 +337,28 @@ export default function DashboardLayout({
           </nav>
         </aside>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
-          {children}
+        <main className="flex-1 min-h-[calc(100vh-4rem)]">
+          {showReferBanner && pathname !== "/dashboard/refer-a-friend" && (
+            <div className="bg-blue-50 border-b border-blue-100 px-4 py-2.5 flex items-center justify-center gap-3">
+              <span className="text-sm text-gray-600">Need more coins?</span>
+              <Link
+                href="/dashboard/refer-a-friend"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-customBlue text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition"
+              >
+                <FiGift className="w-3.5 h-3.5" />
+                Refer a friend
+              </Link>
+              <button
+                onClick={() => setShowReferBanner(false)}
+                className="text-gray-400 hover:text-gray-600 transition ml-2"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+          <div className="p-4 sm:p-6 lg:p-8">
+            {children}
+          </div>
         </main>
       </div>
     </div>
