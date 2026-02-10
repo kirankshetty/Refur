@@ -673,6 +673,7 @@ function ReferCandidateModal({
   const [hsLoading, setHsLoading] = useState(false);
   const [hsLoaded, setHsLoaded] = useState(false);
   const [hsError, setHsError] = useState("");
+  const [hsMessage, setHsMessage] = useState("");
 
   const fetchHappenStance = async () => {
     setHsLoading(true);
@@ -686,12 +687,13 @@ function ReferCandidateModal({
       const data = await res.json();
       if (res.ok) {
         setHsResults(data.candidates || []);
+        setHsMessage(data.message || "");
         setHsLoaded(true);
       } else {
         setHsError(data.error || "Could not search your network.");
       }
     } catch {
-      setHsError("Failed to search your network. Please try again.");
+      setHsError("Failed to search. Please try again.");
     }
     setHsLoading(false);
   };
@@ -954,7 +956,7 @@ function ReferCandidateModal({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-orange-500 italic">No matching candidates found in your network.</p>
+                  <p className="text-xs text-orange-500 italic">{hsMessage || "No matching candidates found in your network."}</p>
                 )}
               </div>
             )}
