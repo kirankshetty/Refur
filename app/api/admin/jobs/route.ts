@@ -36,7 +36,13 @@ export async function GET(request: NextRequest) {
 
   const filter: any = {};
   if (search.length >= 2) {
-    filter.title = { $regex: search, $options: "i" };
+    const escapedQ = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = { $regex: escapedQ, $options: "i" };
+    filter.$or = [
+      { title: regex },
+      { tags: regex },
+      { additionalInfo: regex },
+    ];
   }
 
   const total = await db.collection("products").countDocuments(filter);
@@ -58,12 +64,25 @@ export async function GET(request: NextRequest) {
         );
         orgName = org?.name || "";
       }
+
+      let additionalInfo: Record<string, unknown> = {};
+      try {
+        additionalInfo = JSON.parse(p.additionalInfo || "{}");
+      } catch {}
+
       return {
         _id: p._id.toString(),
         title: p.title,
         orgName,
         referralAmount: p.referralAmount || 0,
-        isActive: p.isActive !== false,
+        bonusAmount: p.bonusAmount || 0,
+        currency: p.currency || "INR",
+        location: (additionalInfo.location as string) || "",
+        workType: (additionalInfo.workType as string) || "",
+        jobType: (additionalInfo.jobType as string) || "",
+        positions: p.positions || "",
+        status: p.status || (p.isActive !== false ? "active" : "inactive"),
+        validTill: p.validTill || null,
         createdAt: p.createdAt,
       };
     })
@@ -91,28 +110,72 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json();
-  const { title, description, referralAmount, organizationId, skills, location, workType, minExperience, maxExperience, qualification } = body;
+  const {
+    title,
+    description,
+    tags,
+    positions,
+    minExperience,
+    maxExperience,
+    qualification,
+    skills,
+    annualCtc,
+    location,
+    validTill,
+    workType,
+    jobType,
+    referralAmount,
+    bonusAmount,
+    bonusCriteria,
+    currency,
+    coolingPeriod,
+    restrictDomains,
+    socialPublish,
+    category,
+    organizationId,
+  } = body;
 
   if (!title?.trim()) {
-    return NextResponse.json({ error: "Job title is required" }, { status: 400 });
+    return NextResponse.json({ error: "Job Title is required" }, { status: 400 });
   }
 
   const { db } = await connectToDatabase();
 
   const additionalInfo: Record<string, unknown> = {};
   if (description) additionalInfo.jobDescription = description;
-  if (skills) additionalInfo.skills = Array.isArray(skills) ? skills : skills.split(",").map((s: string) => s.trim()).filter(Boolean);
+  if (skills) {
+    additionalInfo.skills = Array.isArray(skills)
+      ? skills
+      : skills.split(",").map((s: string) => s.trim()).filter(Boolean);
+  }
   if (location) additionalInfo.location = location;
   if (workType) additionalInfo.workType = workType;
-  if (minExperience !== undefined) additionalInfo.minExperience = Number(minExperience);
-  if (maxExperience !== undefined) additionalInfo.maxExperience = Number(maxExperience);
+  if (jobType) additionalInfo.jobType = jobType;
+  if (minExperience !== undefined && minExperience !== "") additionalInfo.minExperience = Number(minExperience);
+  if (maxExperience !== undefined && maxExperience !== "") additionalInfo.maxExperience = Number(maxExperience);
   if (qualification) additionalInfo.qualification = qualification;
+  if (annualCtc) additionalInfo.annualCtc = annualCtc;
+
+  const tagsArr = tags
+    ? (Array.isArray(tags) ? tags : tags.split(",").map((t: string) => t.trim()).filter(Boolean))
+    : [];
 
   const product: Record<string, unknown> = {
     title: title.trim(),
     description: description || "",
     referralAmount: Number(referralAmount) || 0,
+    bonusAmount: Number(bonusAmount) || 0,
+    bonusCriteria: bonusCriteria || "",
+    currency: currency || "INR",
+    tags: tagsArr,
+    positions: positions ? String(positions) : "",
+    validTill: (() => { if (!validTill) return null; const d = new Date(validTill); return isNaN(d.getTime()) ? null : d; })(),
+    coolingPeriod: coolingPeriod ? Number(coolingPeriod) : 0,
+    restrictDomains: restrictDomains || "",
+    socialPublish: socialPublish === true || socialPublish === "yes",
+    category: category || "Job",
     additionalInfo: JSON.stringify(additionalInfo),
+    status: "active",
     isActive: true,
     createdAt: new Date(),
     updatedAt: new Date(),
