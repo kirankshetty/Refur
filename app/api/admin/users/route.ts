@@ -50,7 +50,17 @@ export async function GET(request: NextRequest) {
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit)
-    .project({ name: 1, email: 1, phone: 1, role: 1, applicableRoles: 1, createdAt: 1 })
+    .project({
+      name: 1,
+      email: 1,
+      phone: 1,
+      role: 1,
+      applicableRoles: 1,
+      linkedinProfile: 1,
+      status: 1,
+      allowNotifications: 1,
+      createdAt: 1,
+    })
     .toArray();
 
   return NextResponse.json({
@@ -75,10 +85,26 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json();
-  const { name, email, phone, role } = body;
+  const {
+    name,
+    email,
+    phone,
+    role,
+    linkedinProfile,
+    allowNotifications,
+    status,
+  } = body;
 
-  if (!name?.trim() || !email?.trim() || !phone?.trim()) {
-    return NextResponse.json({ error: "Name, email, and phone are required" }, { status: 400 });
+  if (!name?.trim()) {
+    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+  }
+
+  if (!email?.trim()) {
+    return NextResponse.json({ error: "Email is required" }, { status: 400 });
+  }
+
+  if (!phone?.trim()) {
+    return NextResponse.json({ error: "Mobile number is required" }, { status: 400 });
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -86,37 +112,61 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
   }
 
+  const phoneClean = phone.trim().replace(/\s+/g, "");
+  if (!/^\+?\d{7,15}$/.test(phoneClean)) {
+    return NextResponse.json({ error: "Invalid mobile number" }, { status: 400 });
+  }
+
+  if (!role || !["referrer", "sponsor"].includes(role)) {
+    return NextResponse.json({ error: "User type must be either Referrer or Sponsor" }, { status: 400 });
+  }
+
   const { db } = await connectToDatabase();
 
   const existing = await db.collection("users").findOne({
-    $or: [{ email: email.trim().toLowerCase() }, { phone: phone.trim() }],
+    $or: [{ email: email.trim().toLowerCase() }, { phone: phoneClean }],
   });
 
   if (existing) {
-    return NextResponse.json({ error: "A user with this email or phone already exists" }, { status: 409 });
+    return NextResponse.json({ error: "A user with this email or mobile number already exists" }, { status: 409 });
   }
 
-  const userRole = role || "referrer";
-  const applicableRoles = [userRole.toUpperCase()];
+  const applicableRoles = [role.toUpperCase()];
 
-  const result = await db.collection("users").insertOne({
+  const newUser: Record<string, unknown> = {
     name: name.trim(),
     email: email.trim().toLowerCase(),
-    phone: phone.trim(),
-    role: userRole,
+    phone: phoneClean,
+    role,
     applicableRoles,
+    selectedCategories: [],
+    allowNotifications: allowNotifications !== false,
+    status: status || "active",
+    isLocked: false,
+    wrongAttempts: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
-  });
+    __v: 0,
+  };
+
+  if (linkedinProfile?.trim()) {
+    newUser.linkedinProfile = linkedinProfile.trim();
+  }
+
+  const result = await db.collection("users").insertOne(newUser);
 
   return NextResponse.json({
     success: true,
     user: {
       _id: result.insertedId.toString(),
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone.trim(),
-      role: userRole,
+      name: newUser.name,
+      email: newUser.email,
+      phone: newUser.phone,
+      role: newUser.role,
+      applicableRoles: newUser.applicableRoles,
+      linkedinProfile: newUser.linkedinProfile || "",
+      status: newUser.status,
+      allowNotifications: newUser.allowNotifications,
     },
   });
 }
