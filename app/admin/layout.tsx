@@ -148,7 +148,7 @@ export default function AdminLayout({
                   >
                     <FiHome className="w-4 h-4 text-customMidGray" />
                     <p className="text-sm font-medium text-customDarkGray">
-                      User Dashboard
+                      Switch to Normal User
                     </p>
                   </Link>
                   <button
