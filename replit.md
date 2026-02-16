@@ -119,7 +119,7 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
   3. **Add Jobs** - Create job listings (title, description, skills, location, work type, experience, referral amount), searchable paginated job table
   4. **Observability** - Activity monitoring with registered users, active jobs, total referrals, activity log
   5. **Notifications** - Send announcements with category (General/Announcement/Update/Alert/Promotion), audience targeting (All Users/Referrers/Sponsors/Individual), user search, broadcast confirmation, paginated history with recipient details
-  6. **Settings** - Admin account info, platform configuration display (OTP expiry, session duration, referral coins, max attempts)
+  6. **Settings** - Admin account info, platform configuration display (OTP expiry, session duration, referral coins, max attempts), password management (set/change), SMTP email configuration display with test email functionality
 - API routes: `/api/admin/seed` (POST), `/api/admin/stats` (GET), `/api/admin/users` (GET/POST), `/api/admin/jobs` (GET/POST), `/api/admin/notifications` (GET/POST)
 - Admin Panel link visible in user dashboard sidebar only for admin users
 
