@@ -17,6 +17,7 @@ import {
   FiEdit2,
   FiRefreshCw,
   FiGift,
+  FiShield,
 } from "react-icons/fi";
 
 const sidebarItems = [
@@ -334,6 +335,16 @@ export default function DashboardLayout({
                 </Link>
               );
             })}
+            {(user.applicableRoles?.includes("ADMIN") || user.role === "admin") && (
+              <Link
+                href="/admin"
+                onClick={() => setShowMobileSidebar(false)}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-red-500 hover:bg-red-50 transition mt-2 border-t border-gray-100 pt-4"
+              >
+                <FiShield className="w-5 h-5" />
+                Admin Panel
+              </Link>
+            )}
           </nav>
         </aside>
 

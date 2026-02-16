@@ -33,6 +33,14 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
     - `profile/page.tsx` - My Profile (name, LinkedIn, CV upload)
     - `referrals/page.tsx` - My Referrals (job cards, search, refer candidate modal, I'm Interested)
     - `explore/page.tsx` - Explore opportunities page
+  - `admin/` - Administrator panel (dark theme, role-protected)
+    - `layout.tsx` - Admin layout with dark sidebar, red accents, role guard
+    - `page.tsx` - Admin Dashboard (platform stats, recent users/referrals)
+    - `add-users/page.tsx` - Add/search users with form and paginated table
+    - `add-jobs/page.tsx` - Add/search jobs with form and paginated table
+    - `observability/page.tsx` - Platform health and activity monitoring
+    - `notifications/page.tsx` - Send and manage platform notifications
+    - `settings/page.tsx` - Admin account settings and platform config
 - `lib/` - Shared utilities
   - `mongodb.ts` - MongoDB connection singleton
   - `session.ts` - Session creation/validation/deletion with SHA-256 hashed tokens
@@ -101,7 +109,24 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 - Ribbon banner at top of dashboard ("Need more coins? Refer a friend") with dismiss option, similar to Replit
 - Sidebar menu item "Refer a Friend" placed above Settings
 
+## Administrator Panel
+- Dark-themed admin layout (gray-900 navbar/sidebar, red accents) to differentiate from user dashboard
+- Admin user: Admin@refur.app / 9840256845, seeded via POST `/api/admin/seed`
+- Access control: Routes check `user.applicableRoles.includes("ADMIN")` or `user.role === "admin"`; non-admins redirected to `/dashboard`
+- 6 menu sections:
+  1. **Dashboard** - Platform overview with stat cards (users, jobs, referrals, organizations, active jobs), recent users, recent referrals
+  2. **Add Users** - Create new users (name, email, phone, role), searchable paginated user table
+  3. **Add Jobs** - Create job listings (title, description, skills, location, work type, experience, referral amount), searchable paginated job table
+  4. **Observability** - Activity monitoring with registered users, active jobs, total referrals, activity log
+  5. **Notifications** - Send notifications (title, message, optional target user), view recent notifications with read/unread status
+  6. **Settings** - Admin account info, platform configuration display (OTP expiry, session duration, referral coins, max attempts)
+- API routes: `/api/admin/seed` (POST), `/api/admin/stats` (GET), `/api/admin/users` (GET/POST), `/api/admin/jobs` (GET/POST), `/api/admin/notifications` (GET/POST)
+- Admin Panel link visible in user dashboard sidebar only for admin users
+
 ## Recent Changes
+- 2026-02-16: Built Administrator panel with dark-themed layout, 6 menu sections, role-based access control
+- 2026-02-16: Created admin API endpoints for stats, user management, job management, notifications
+- 2026-02-16: Seeded admin user (Admin@refur.app / 9840256845) with ADMIN role
 - 2026-02-10: Added Refer a Friend feature with 10 coins per referral, dedicated page, sidebar menu, and ribbon banner
 - 2026-02-10: Created /api/refer-friend endpoint with wallet coin awarding and duplicate detection
 - 2026-02-10: Added HappenStance AI integration for network-based candidate search
