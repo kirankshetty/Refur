@@ -126,6 +126,8 @@ Refur is a referral marketplace frontend application ("India's #1 Referral Marke
 ## Recent Changes
 - 2026-02-16: Enhanced Add Jobs with comprehensive form (20+ fields in 5 sections), bulk Excel upload (CIEL HR template), improved jobs table with location/workType/currency
 - 2026-02-16: Created /api/admin/jobs/bulk-upload endpoint with intelligent column mapping, Excel/CSV parsing (xlsx library)
+- 2026-02-16: Rebuilt Observability page with comprehensive monitoring: activity feeds (users/jobs/referrals/transactions), world heat map, uptime status with alerts, regional breakdown, sparkline growth charts, auto-refresh
+- 2026-02-16: Created /api/admin/observability endpoint with aggregated stats, growth data, uptime health checks, regional distribution
 - 2026-02-16: Built Administrator panel with dark-themed layout, 6 menu sections, role-based access control
 - 2026-02-16: Created admin API endpoints for stats, user management, job management, notifications
 - 2026-02-16: Seeded admin user (Admin@refur.app / 9840256845) with ADMIN role
