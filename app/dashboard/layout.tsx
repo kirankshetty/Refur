@@ -164,7 +164,8 @@ export default function DashboardLayout({
                 <FiMenu className="w-6 h-6" />
               )}
             </button>
-            <Link href="/" className="font-semibold uppercase text-2xl text-customBlue">
+            <Link href="/" className="font-semibold uppercase text-2xl text-customBlue flex items-center gap-2">
+              <img src="/refur-logo.png" alt="Refur" className="w-8 h-8 rounded" />
               REFUR
             </Link>
           </div>
