@@ -35,7 +35,8 @@ export const HeroSection = () => {
       <nav 
       className="rounded-lg p-1 bg-customBlue z-20 w-[1024px] max-w-[90%] h-fit max-h-16 text-white flex justify-between gap-x-3 mt-4 ">
 
-        <p className="font-semibold uppercase text-4xl flex items-center cursor-pointer">
+        <p className="font-semibold uppercase text-4xl flex items-center cursor-pointer gap-2">
+          <img src="/refur-logo.png" alt="Refur" className="w-10 h-10 rounded" />
           refur
         </p>
 
