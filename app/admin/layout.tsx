@@ -109,6 +109,7 @@ export default function AdminLayout({
               href="/admin"
               className="flex items-center gap-2"
             >
+              <img src="/refur-logo.png" alt="Refur" className="w-8 h-8 rounded" />
               <span className="font-semibold uppercase text-2xl text-white">
                 REFUR
               </span>
