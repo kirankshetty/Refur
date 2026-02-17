@@ -39,7 +39,11 @@ type DashboardData = {
   leaderboard: {
     rank: number;
     name: string;
-    referrals: number;
+    referralsMade: number;
+    totalReferralAmount: number;
+    referralAmountPercent: number;
+    referralsMadePercent: number;
+    score: number;
     isCurrentUser: boolean;
   }[];
   recentReferrals: {
@@ -221,126 +225,228 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
-        <div className="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-customDarkGray flex items-center gap-2">
-              <FiUsers className="w-5 h-5 text-customBlue" />
-              My Referrals
-            </h2>
-            <Link
-              href="/dashboard/referrals"
-              className="text-sm text-customBlue hover:underline flex items-center gap-0.5"
-            >
-              View all
-              <FiChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          {data?.recentReferrals && data.recentReferrals.length > 0 ? (
-            <div className="divide-y divide-gray-50">
-              {data.recentReferrals.map((ref) => (
-                <div
-                  key={ref._id}
-                  className="px-5 py-3.5 hover:bg-gray-50 transition flex items-center justify-between"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-medium text-customDarkGray text-sm">
-                        {ref.referredTo}
-                      </p>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(ref.status)}`}
-                      >
-                        {ref.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-customMidGray mt-0.5">
-                      {ref.productTitle}
-                      {ref.orgName ? ` at ${ref.orgName}` : ""}
-                    </p>
-                  </div>
-                  {ref.referralAmount > 0 && (
-                    <span className="text-sm font-semibold text-emerald-600 flex-shrink-0 ml-3">
-                      ₹{ref.referralAmount}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="px-5 py-10 text-center">
-              <FiUsers className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-              <p className="text-customMidGray text-sm">
-                No referrals yet. Start referring to earn rewards!
-              </p>
-              <Link
-                href="/dashboard/explore"
-                className="inline-block mt-3 px-4 py-2 bg-customBlue text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition"
-              >
-                Explore Opportunities
-              </Link>
-            </div>
-          )}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-customDarkGray flex items-center gap-2">
+            <FiAward className="w-5 h-5 text-amber-500" />
+            LeaderBoard
+          </h2>
         </div>
 
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-customDarkGray flex items-center gap-2">
-              <FiAward className="w-5 h-5 text-amber-500" />
-              LeaderBoard
-            </h2>
-          </div>
-          {data?.leaderboard && data.leaderboard.length > 0 ? (
-            <div className="divide-y divide-gray-50">
-              {data.leaderboard.map((entry) => (
-                <div
-                  key={entry.rank}
-                  className={`px-5 py-3 flex items-center gap-3 ${
-                    entry.isCurrentUser ? "bg-blue-50" : "hover:bg-gray-50"
-                  } transition`}
-                >
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                      entry.rank === 1
-                        ? "bg-amber-100 text-amber-700"
-                        : entry.rank === 2
-                          ? "bg-gray-200 text-gray-600"
-                          : entry.rank === 3
-                            ? "bg-orange-100 text-orange-600"
-                            : "bg-gray-100 text-customMidGray"
-                    }`}
-                  >
-                    {entry.rank}
+        {data?.leaderboard && data.leaderboard.length > 0 ? (
+          <>
+            {(() => {
+              const currentUser = data.leaderboard.find((e) => e.isCurrentUser);
+              return currentUser ? (
+                <div className="px-5 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-100">
+                  <div className="flex flex-wrap items-center gap-6 sm:gap-10">
+                    <div className="flex items-center gap-2">
+                      <FiAward className="w-5 h-5 text-customBlue" />
+                      <div>
+                        <p className="text-xs text-customMidGray">Your Rank</p>
+                        <p className="text-lg font-bold text-customDarkGray">
+                          #{currentUser.rank}{" "}
+                          <span className="text-sm font-normal text-customMidGray">
+                            of {data.leaderboard.length}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-xs text-customMidGray">Overall Score</p>
+                      <p className="text-lg font-bold text-customDarkGray">{currentUser.score}%</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-customMidGray">Referrals Made</p>
+                      <p className="text-lg font-bold text-customDarkGray">{currentUser.referralsMade}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-customMidGray">Total Referral Amount</p>
+                      <p className="text-lg font-bold text-customDarkGray">
+                        ₹{currentUser.totalReferralAmount.toLocaleString("en-IN")}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`text-sm font-medium truncate ${
+                </div>
+              ) : null;
+            })()}
+
+            <div className="p-4 sm:p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {data.leaderboard.slice(0, 6).map((entry) => {
+                  const initials = entry.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2);
+                  const rankIcon =
+                    entry.rank === 1
+                      ? "🥇"
+                      : entry.rank === 2
+                        ? "🥈"
+                        : entry.rank === 3
+                          ? "🥉"
+                          : null;
+                  const scoreColor =
+                    entry.score >= 70
+                      ? "bg-emerald-500"
+                      : entry.score >= 40
+                        ? "bg-amber-500"
+                        : "bg-red-500";
+
+                  return (
+                    <div
+                      key={entry.rank}
+                      className={`rounded-xl border-2 p-4 transition ${
                         entry.isCurrentUser
-                          ? "text-customBlue"
-                          : "text-customDarkGray"
+                          ? "border-customBlue bg-blue-50/30 shadow-md"
+                          : "border-gray-100 hover:border-gray-200 hover:shadow-sm"
                       }`}
                     >
-                      {entry.name}
-                      {entry.isCurrentUser && (
-                        <span className="text-xs ml-1.5 text-customBlue">(You)</span>
-                      )}
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold text-customMidGray flex-shrink-0">
-                    {entry.referrals}
-                  </span>
-                </div>
-              ))}
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold ${
+                              entry.isCurrentUser
+                                ? "bg-customBlue text-white"
+                                : "bg-gray-200 text-gray-600"
+                            }`}
+                          >
+                            {initials}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-sm font-semibold text-customDarkGray truncate max-w-[120px]">
+                                {entry.name}
+                              </p>
+                              {entry.isCurrentUser && (
+                                <span className="text-[10px] font-bold bg-customBlue text-white px-1.5 py-0.5 rounded flex-shrink-0">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        {rankIcon ? (
+                          <span className="text-lg">{rankIcon}</span>
+                        ) : (
+                          <span className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-customMidGray">
+                            #{entry.rank}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs text-customMidGray w-24 truncate flex-shrink-0">Referral Amt</p>
+                          <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-customBlue transition-all duration-500"
+                              style={{ width: `${entry.referralAmountPercent}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-semibold text-customDarkGray w-16 text-right flex-shrink-0">
+                            ₹{entry.totalReferralAmount.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs text-customMidGray w-24 truncate flex-shrink-0">Referrals Made</p>
+                          <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                              style={{ width: `${entry.referralsMadePercent}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-semibold text-customDarkGray w-16 text-right flex-shrink-0">
+                            {entry.referralsMade}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end mt-3 pt-2 border-t border-gray-100">
+                        <span className="text-xs text-customMidGray mr-1.5">Score:</span>
+                        <span
+                          className={`text-xs font-bold text-white px-2 py-0.5 rounded-full ${scoreColor}`}
+                        >
+                          {entry.score}%
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          ) : (
-            <div className="px-5 py-10 text-center">
-              <FiAward className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-              <p className="text-customMidGray text-sm">
-                LeaderBoard will appear once referrals are made.
-              </p>
-            </div>
-          )}
+          </>
+        ) : (
+          <div className="px-5 py-10 text-center">
+            <FiAward className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+            <p className="text-customMidGray text-sm">
+              LeaderBoard will appear once referrals are made.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-customDarkGray flex items-center gap-2">
+            <FiUsers className="w-5 h-5 text-customBlue" />
+            My Referrals
+          </h2>
+          <Link
+            href="/dashboard/referrals"
+            className="text-sm text-customBlue hover:underline flex items-center gap-0.5"
+          >
+            View all
+            <FiChevronRight className="w-4 h-4" />
+          </Link>
         </div>
+        {data?.recentReferrals && data.recentReferrals.length > 0 ? (
+          <div className="divide-y divide-gray-50">
+            {data.recentReferrals.map((ref) => (
+              <div
+                key={ref._id}
+                className="px-5 py-3.5 hover:bg-gray-50 transition flex items-center justify-between"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-medium text-customDarkGray text-sm">
+                      {ref.referredTo}
+                    </p>
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(ref.status)}`}
+                    >
+                      {ref.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-customMidGray mt-0.5">
+                    {ref.productTitle}
+                    {ref.orgName ? ` at ${ref.orgName}` : ""}
+                  </p>
+                </div>
+                {ref.referralAmount > 0 && (
+                  <span className="text-sm font-semibold text-emerald-600 flex-shrink-0 ml-3">
+                    ₹{ref.referralAmount}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="px-5 py-10 text-center">
+            <FiUsers className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+            <p className="text-customMidGray text-sm">
+              No referrals yet. Start referring to earn rewards!
+            </p>
+            <Link
+              href="/dashboard/explore"
+              className="inline-block mt-3 px-4 py-2 bg-customBlue text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition"
+            >
+              Explore Opportunities
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">

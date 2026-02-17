@@ -47,8 +47,24 @@ export async function GET() {
   const balance = wallet?.balance || 0;
 
   const leaderboardPipeline = [
-    { $group: { _id: "$referredBy", count: { $sum: 1 } } },
-    { $sort: { count: -1 as const } },
+    {
+      $lookup: {
+        from: "products",
+        localField: "product",
+        foreignField: "_id",
+        as: "productData",
+      },
+    },
+    {
+      $group: {
+        _id: "$referredBy",
+        referralsMade: { $sum: 1 },
+        totalReferralAmount: {
+          $sum: { $ifNull: [{ $arrayElemAt: ["$productData.referralAmount", 0] }, 0] },
+        },
+      },
+    },
+    { $sort: { totalReferralAmount: -1 as const, referralsMade: -1 as const } },
     { $limit: 10 },
     {
       $lookup: {
@@ -62,7 +78,8 @@ export async function GET() {
     {
       $project: {
         _id: 1,
-        count: 1,
+        referralsMade: 1,
+        totalReferralAmount: 1,
         name: "$user.name",
       },
     },
@@ -72,6 +89,9 @@ export async function GET() {
     .collection("referrals")
     .aggregate(leaderboardPipeline)
     .toArray();
+
+  const maxReferralAmount = leaderboard.length > 0 ? Math.max(...leaderboard.map((e: any) => e.totalReferralAmount || 0), 1) : 1;
+  const maxReferralsMade = leaderboard.length > 0 ? Math.max(...leaderboard.map((e: any) => e.referralsMade || 0), 1) : 1;
 
   const trendingPipeline = [
     { $group: { _id: "$product", count: { $sum: 1 } } },
@@ -154,10 +174,17 @@ export async function GET() {
       coinsRedeemed,
       balance,
     },
-    leaderboard: leaderboard.map((entry, index) => ({
+    leaderboard: leaderboard.map((entry: any, index: number) => ({
       rank: index + 1,
       name: entry.name,
-      referrals: entry.count,
+      referralsMade: entry.referralsMade,
+      totalReferralAmount: entry.totalReferralAmount,
+      referralAmountPercent: Math.round((entry.totalReferralAmount / maxReferralAmount) * 100),
+      referralsMadePercent: Math.round((entry.referralsMade / maxReferralsMade) * 100),
+      score: Math.round(
+        ((entry.totalReferralAmount / maxReferralAmount) * 60 +
+          (entry.referralsMade / maxReferralsMade) * 40)
+      ),
       isCurrentUser: entry._id?.toString() === userId,
     })),
     recentReferrals: recentReferralsWithProducts,
